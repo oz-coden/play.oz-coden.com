@@ -8,7 +8,7 @@ for(const [file,hash] of Object.entries(JSON.parse(readFileSync('shared-ui.json'
 }
 rmSync('_site',{recursive:true,force:true})
 mkdirSync('_site')
-for(const f of ['game.css','game.js','records.js','catalog.js','play.js','vendor/ui/ui.js','vendor/ui/ui.css','vendor/ui/LICENSE']){
+for(const f of ['game.css','game.js','records.js','catalog.js','play.js','vendor/ui/ui.js','vendor/ui/ui.css']){
  copyFileSync(f,'_site/'+f.split('/').pop())
 }
 const nav=header({site:'play',home:'/',source:'https://github.com/oz-coden/play.oz-coden.com'})

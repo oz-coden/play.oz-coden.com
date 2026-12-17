@@ -18,7 +18,7 @@ Cloudflare Workers Builds では main を接続し、Worker 名に oz-coden-play
 
 - catalog.js でコードの説明、出典、制限時間を管理する。418 と 483 は標準のエラーと区別する。
 - game.js は盤面と操作、levels.mjs は生成面、records.js は記録と実績を担当する。
-- 初期の10作は oz-coden/tools.oz-coden.com の errors から移植した。共通UIは npm run sync:ui -- ../tools.oz-coden.com で更新し、shared-ui.json と一緒にコミットする。
+- 初期の10作は oz-coden/tools.oz-coden.com の errors から移植した。共通UIは npm run sync:ui -- ../oz-coden.com で更新し、shared-ui.json と一緒にコミットする。
 
 ### 任意のブラウザテスト
 
@@ -31,3 +31,7 @@ node browser.cjs
 ```
 
 乱数と時計を固定し、ローカルの生成物だけで通常・上級の各30作、実績、記録、検索とランダム移動、失敗後の再挑戦を検査する。人間が遊んだときの難易度を保証するテストではない。
+
+## 利用条件
+
+共通 UI を含め、このリポジトリの自作部分には再利用ライセンスを付与していません。第三者の著作物には各権利者の利用条件が適用されます。
