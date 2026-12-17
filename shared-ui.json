@@ -1,8 +1,8 @@
 {
   "source": "oz-coden/tools.oz-coden.com/shared/ui",
   "hashes": {
-    "site.mjs": "216995b57d8248e9cff3ecdc18d62877d5074782ad010b6c6bfe9587d12c0a3e",
-    "ui.css": "90198c34fd0b501b8522584f8dc77545071ebdc46ff7abbde75ec94481d1a833",
+    "site.mjs": "24186463382bc1873924839b48125e0f50476c29f5746abe4748803b7518073f",
+    "ui.css": "000b89a324524161c78d417fd2be8b24fd4d08bc5e2f7d730e9ca348be380691",
     "ui.js": "0c182a04c9c4106a8cd57d7266bd0ccca93d767d41f503beed7fa52f15273cc6",
     "LICENSE": "b5e9f176186f0ed30bffe5f84eaf4e1f964b23b39fb7df3f2326c1341a9b732e"
   }

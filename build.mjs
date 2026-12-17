@@ -17,8 +17,12 @@ const random='<button class="ui-button primary" data-random>ランダムに遊�
 const modes='<div class="modes"><button data-mode="normal">通常</button><button data-mode="expert">上級</button></div>'
 const privacy='<p class="fine" id="privacy">記録はこのブラウザ内に保存します。ゲームの操作や成績は送信しません。 <a href="https://oz-coden.com/legal/">サイトについて</a></p>'
 function page(path,title,body,script='play.js'){
+ const canonical='https://play.oz-coden.com/'+(path||'errors/')
+ const match=games.find(g=>path==='errors/'+g.code+'/')
+ const description=match?match.name+'。'+match.info:path==='awards/'?'ゲームのクリア率、獲得した実績と称号を確認できます。':'HTTPやCloudflareのエラーの意味をミニゲームで学べる図鑑です。'
  mkdirSync('_site/'+path,{recursive:true})
  writeFileSync('_site/'+path+'index.html',`<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="${canonical}"><meta name="description" content="${description}">
 <title>${title} | oz-coden Play</title>${iconLink}<script src="/ui.js"></script><link rel="stylesheet" href="/ui.css"><link rel="stylesheet" href="/game.css"><script type="module" src="/${script}"></script></head>
 <body>${nav}<noscript>ゲームと記録の表示には JavaScript が必要です。</noscript>${body}${foot}</body></html>`)
 }
@@ -45,4 +49,7 @@ for(const {code,title,name,help,group,info,url,limit} of games){
  <section class="note"><h2>${code} って？</h2><p>${info}</p><a href="${url}" rel="noreferrer">出典を読む ↗</a></section>
  <div class="line"><a href="/errors/">図鑑に戻る</a>${random}</div>${privacy}</main>`,'game.js')
 }
-writeFileSync('_site/404.html','<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>404 | Play</title><link rel="stylesheet" href="/ui.css"><main class="ui-main"><h1>404 · 迷子のページ</h1><p>ページが見つかりません。</p><a href="/errors/404/">迷路で遊ぶ</a> · <a href="/errors/">エラー図鑑</a></main></html>')
+writeFileSync('_site/404.html',`<!doctype html><html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>404 | Play</title>${iconLink}<link rel="stylesheet" href="/ui.css"><script src="/ui.js"></script></head>
+<body>${nav}<main class="ui-main"><h1>404 · 迷子のページ</h1><p>ページが見つかりません。</p><a href="/errors/404/">迷路で遊ぶ</a> · <a href="/errors/">エラー図鑑</a></main>${foot}</body></html>`)
