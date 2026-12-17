@@ -22,7 +22,7 @@ function button(label, action, parent = controls) {
     node.type = 'button';
     node.className = 'ui-button';
     node.textContent = label;
-    node.onclick = () => { if (!finished) {if(active && !move && code!==418 && code!==403)count(); action(node);} };
+    node.onclick = () => { if (!finished) {if(active && !move && ![401,403,409,418].includes(code))count(); action(node);} };
     parent.append(node);
     return node;
 }
@@ -336,7 +336,13 @@ function start(change=false) {
     first?.focus({preventScroll:true});
 }
 document.addEventListener('keydown',e=>{
-    if(!active || !move || e.altKey || e.ctrlKey || e.metaKey || e.target.closest('select,input,textarea')) return;
+    if(!active || e.altKey || e.ctrlKey || e.metaKey || e.isComposing || e.target.closest('select,input,textarea,[contenteditable]')) return;
+    if(code===401 && e.key==='Backspace'){
+        e.preventDefault()
+        if(!e.repeat)controls.querySelector('[data-erase]').click()
+        return
+    }
+    if(!move)return
     if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) {
         e.preventDefault();
         move(e.key);
@@ -350,20 +356,40 @@ const random=n=>Math.floor(Math.random()*n)
 const pick=a=>a[random(a.length)]
 function combination(){
     const colors=['赤','青','緑'], goal=Array.from({length:3},()=>pick(colors))
-    let guess=[],log=[]
-    board.className="history"
-    function paint(){board.textContent=[...log,guess.join(' ')+' ＿'.repeat(3-guess.length)].join('\n')}
-    colors.forEach(c=>button(c,()=>{
+    const guess=[], log=[]
+    board.className='history'
+    const palette=colors.map(c=>button(c,()=>{
         guess.push(c)
-        if(guess.length===3){
-            const n=guess.filter((v,i)=>v===goal[i]).length
-            log.push(guess.join(' ')+'　'+n+' / 3')
-            guess=[]
-            if(n===3)end('暗証番号が一致しました。')
-            else if(log.length===8)end('正解は '+goal.join(' '),false)
-        }
         paint()
+        if(guess.length===3)submit.focus({preventScroll:true})
     }))
+    const erase=button('← 戻す',()=>{
+        guess.pop()
+        paint()
+        palette[0].focus({preventScroll:true})
+    })
+    erase.dataset.erase=''
+    erase.setAttribute('aria-label','最後の色を1つ戻す')
+    const submit=button('判定',()=>{
+        const n=guess.filter((v,i)=>v===goal[i]).length
+        log.push(guess.join(' ')+'　'+n+' / 3')
+        guess.length=0
+        paint()
+        if(n===3)return end('暗証番号が一致しました。')
+        if(log.length===8)return end('正解は '+goal.join(' '),false)
+        palette[0].focus({preventScroll:true})
+    })
+    function paint(){
+        const full=guess.length===3
+        palette.forEach(b=>b.disabled=full)
+        erase.disabled=!guess.length
+        submit.disabled=!full
+        board.textContent=[...log,guess.join(' ')+' ＿'.repeat(3-guess.length)].join('\n')
+        // Keep the original scoring unit: one move per submitted color.
+        actions=3*log.length+guess.length
+        counter.textContent=actions+'手'
+        message.textContent=full?'「判定」で確定します。':'残り '+(8-log.length)+' 回'
+    }
     paint()
 }
 function arithmetic(){
@@ -387,24 +413,58 @@ function packets(){
     },board)
 }
 function trains(){
-    const cars=[1,1,0,-1,-1]
+    let cars=[1,1,0,-1,-1]
+    const history=[]
     grid(5)
-    const legal=i=>{
-        const j=cars.indexOf(0),d=cars[i]
-        return d!==0&&(j===i+d||j===i+2*d&&cars[i+d]===-d)
+    const goal=state=>state.join()==='-1,-1,0,1,1'
+    function legal(state,i){
+        const j=state.indexOf(0),d=state[i]
+        return d!==0&&(j===i+d||j===i+2*d&&state[i+d]===-d)
+    }
+    function advance(state,i){
+        const next=state.slice()
+        next[state.indexOf(0)]=state[i]
+        next[i]=0
+        return next
+    }
+    // Every train moves strictly forward, so no position can recur.
+    function hint(state){
+        return state.findIndex((_,i)=>{
+            if(!legal(state,i))return false
+            const next=advance(state,i)
+            return goal(next)||hint(next)!==-1
+        })
     }
     const cells=cars.map((_,i)=>button('',()=>{
-        if(!legal(i))return
-        cars[cars.indexOf(0)]=cars[i];cars[i]=0
+        history.push(cars)
+        cars=advance(cars,i)
         paint()
-        if(cars.join()==='-1,-1,0,1,1')end('両路線とも開通！')
-        else if(!cars.some((_,j)=>legal(j)))end('これ以上進めません。',false)
+        if(goal(cars))end('両路線とも開通！')
     },board))
+    const undo=button('← 1手戻す',()=>{
+        cars=history.pop()
+        paint()
+    })
+    button('ヒント',()=>{
+        const i=hint(cars)
+        if(i===-1){
+            message.textContent='この配置からは入れ替えられません。1手戻してみよう。'
+            return
+        }
+        cells[i].classList.add('hint')
+        message.textContent='左から'+(i+1)+'番目の列車を'+(Math.abs(i-cars.indexOf(0))===2?'飛び越えさせよう。':'空きマスに進めよう。')
+    })
     function paint(){
+        actions=history.length
+        counter.textContent=actions+'手'
+        undo.disabled=!actions
         cells.forEach((b,i)=>{
+            b.classList.remove('hint')
             b.textContent=['◀','·','▶'][cars[i]+1]
-            b.disabled=!legal(i)
+            b.setAttribute('aria-label',(i+1)+'番目 '+['左行き','空き','右行き'][cars[i]+1])
+            b.disabled=!legal(cars,i)
         })
+        message.textContent=cells.every(b=>b.disabled)?'行き止まりです。1手戻せます。':'目標　◀ ◀ · ▶ ▶'
     }
     paint()
 }
@@ -412,7 +472,7 @@ function ruler(){
     const length=15+random(71)
     board.innerHTML='<div class="bar"><i style="width:'+length+'%"></i></div>'
     const input=document.createElement('input')
-    input.type='range';input.setAttribute('aria-label','送信サイズ')
+    input.type='range';input.min='0';input.max='100';input.setAttribute('aria-label','送信サイズ')
     controls.append(input)
     button('送信',()=>{
         const diff=Math.abs(Number(input.value)-length)

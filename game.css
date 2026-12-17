@@ -107,3 +107,32 @@ progress {width:100%;height:9px;accent-color:var(--green);margin:14px 0 8px;disp
 }
 #board.history {font-size:1rem}
 progress {appearance:none;border:0;border-radius:6px;overflow:hidden;height:6px;background:var(--quiet)}progress::-webkit-progress-bar {background:var(--quiet)}progress::-webkit-progress-value {background:var(--green)}progress::-moz-progress-bar {background:var(--green)}
+
+.play[data-code="409"] #board .hint { outline: 3px solid var(--ink); outline-offset: 1px; }
+.play[data-code="409"] #board button:enabled { color:var(--ink); border-color:currentColor }
+.play[data-code="401"] #controls { max-width:245px; margin:auto }
+.play[data-code="401"] #controls button { flex:1 0 28% }
+.play[data-code="401"] #controls button:nth-child(n+4) { flex-basis:42% }
+.play[data-code="401"] #controls button:last-child:enabled { color:var(--ink); border-color:currentColor }
+
+/* The thumb center travels from one radius inside the track to the other. */
+.play[data-code="411"] { --radius:10px; --knob:calc(2 * var(--radius)) }
+.play[data-code="411"] #board { padding-inline:var(--radius) }
+#controls input[type=range] {
+    appearance:none; margin:0; padding:0; border:0; background:transparent;
+    display:block; width:100%; height:44px; cursor:pointer; color:var(--blue)
+}
+#controls input[type=range]::-webkit-slider-runnable-track {
+    height:8px; margin:0; border-radius:5px;
+    background:linear-gradient(to right,transparent var(--radius),var(--rule) var(--radius) calc(100% - var(--radius)),transparent 0)
+}
+#controls input[type=range]::-webkit-slider-thumb {
+    appearance:none; width:var(--knob); height:var(--knob); border-radius:50%;
+    background:var(--blue); border:0; margin-top:calc(4px - var(--radius))
+}
+#controls input[type=range]::-moz-range-track {
+    height:8px; background:linear-gradient(to right,transparent var(--radius),var(--rule) var(--radius) calc(100% - var(--radius)),transparent 0)
+}
+#controls input[type=range]::-moz-range-thumb {
+    width:var(--knob); height:var(--knob); background:var(--blue); border:0; border-radius:50%
+}
