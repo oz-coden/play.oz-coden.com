@@ -11,8 +11,8 @@ mkdirSync('_site')
 for(const f of ['game.css','game.js','records.js','catalog.js','play.js','vendor/ui/ui.js','vendor/ui/ui.css','vendor/ui/LICENSE']){
  copyFileSync(f,'_site/'+f.split('/').pop())
 }
-const nav=header({site:'play',home:'/',source:'https://github.com/oz-coden/play.oz-coden.com'}).replace('oz-coden Links','oz-coden Play')
-const foot=footer('play').replace('https://tools.oz-coden.com/errors/','/errors/').replace('ゲームと小ネタ','エラー図鑑')
+const nav=header({site:'play',home:'/',source:'https://github.com/oz-coden/play.oz-coden.com'})
+const foot=footer('play')
 const random='<button class="ui-button primary" data-random>ランダムに遊ぶ</button>'
 const modes='<div class="modes"><button data-mode="normal">通常</button><button data-mode="expert">上級</button></div>'
 const privacy='<p class="fine" id="privacy">記録はこのブラウザ内に保存します。ゲームの操作や成績は送信しません。 <a href="https://oz-coden.com/legal/">サイトについて</a></p>'
