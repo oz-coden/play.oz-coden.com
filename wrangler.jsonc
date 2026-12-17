@@ -1,0 +1,5 @@
+{
+  "name": "oz-coden-play",
+  "compatibility_date": "2026-12-16",
+  "assets": {"directory":"./_site","not_found_handling":"404-page"}
+}

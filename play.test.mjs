@@ -1,0 +1,60 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync,existsSync} from 'node:fs'
+import {games} from './catalog.js'
+import {read,merge,progress,key} from './records.js'
+import {levels} from './levels.mjs'
+test('unique static detail routes with resolvable local assets',()=>{
+ assert.equal(games.length,30)
+ assert.equal(new Set(games.map(g=>g.code)).size,games.length)
+ for(const path of ['','errors/','awards/',...games.map(g=>'errors/'+g.code+'/')]){
+  const html=readFileSync('_site/'+path+'index.html','utf8')
+  assert(!html.includes('undefined'))
+  for(const [,url] of html.matchAll(/(?:src|href)="(\/[^"]*)"/g))assert(existsSync('_site'+url+(url.endsWith('/')?'index.html':'')),url)
+ }
+})
+test('record minima are independent and exact achievement persists',()=>{
+ assert.deepEqual(merge(merge(null,5000,3,true),5200,1,false),{ms:5000,moves:1,exact:true})
+})
+test('track union of difficulties, deduplicate and unlock all awards',()=>{
+ const storage=new Map()
+ const snapshot=()=>progress(games,read({getItem:k=>storage.get(k)},games))
+ storage.set(key(504,'expert'),'{')
+ assert.equal(snapshot().done,0)
+ for(const game of games){
+   for(const mode of ['normal','expert'])storage.set(key(game.code,mode),JSON.stringify(merge(null,5000,1,true)))
+ }
+ assert.equal(snapshot().done,30)
+ assert.equal(snapshot().hard,30)
+ assert(snapshot().awards.every(a=>a[2]))
+})
+// Solve the generated boards independently of the build-time generator.
+function solve(layout,id) {
+    const n=Math.sqrt(layout.length), goal=layout.indexOf('G');
+    const size=layout.replaceAll('#','').length;
+    const seen=new Set();
+    function search(p) {
+        if (p===goal) return id!==410 || seen.size===size-1 ? [] : null;
+        seen.add(p);
+        const dirs=[-1,-n,n,1];
+        for (const [i,d] of dirs.entries()) {
+            let q=p;
+            do {
+                const t=q+d;
+                if (!layout[t] || layout[t]==='#' || Math.abs(t%n-q%n)>1) break;
+                q=t;
+            } while(id===483);
+            if (seen.has(q)) continue;
+            const rest=search(q);
+            if (rest) return [i,...rest];
+        }
+        if (id===410) seen.delete(p);
+        return null;
+    }
+    return search(0);
+}
+for(const code of [404,410,483])test(code+' has 128 independent solvable boards',()=>{
+ const boards=levels(code)
+ assert.equal(new Set(boards).size,128)
+ for(const board of boards)assert(solve(board,code)?.length>0)
+})

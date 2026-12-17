@@ -1,0 +1,9 @@
+{
+  "source": "oz-coden/tools.oz-coden.com/shared/ui",
+  "hashes": {
+    "site.mjs": "5ee3ce13da8a670f045a6459103e260b2fdda450a18ca23e76d5170ace2189b8",
+    "ui.css": "90198c34fd0b501b8522584f8dc77545071ebdc46ff7abbde75ec94481d1a833",
+    "ui.js": "0c182a04c9c4106a8cd57d7266bd0ccca93d767d41f503beed7fa52f15273cc6",
+    "LICENSE": "b5e9f176186f0ed30bffe5f84eaf4e1f964b23b39fb7df3f2326c1341a9b732e"
+  }
+}

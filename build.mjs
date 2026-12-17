@@ -1,0 +1,48 @@
+import {games} from './catalog.js'
+import {levels} from './levels.mjs'
+import {header,footer,iconLink} from './vendor/ui/site.mjs'
+import {readFileSync,writeFileSync,mkdirSync,rmSync,copyFileSync} from 'node:fs'
+import {createHash} from 'node:crypto'
+for(const [file,hash] of Object.entries(JSON.parse(readFileSync('shared-ui.json')).hashes)){
+ if(createHash('sha256').update(readFileSync('vendor/ui/'+file)).digest('hex')!==hash)throw Error(file)
+}
+rmSync('_site',{recursive:true,force:true})
+mkdirSync('_site')
+for(const f of ['game.css','game.js','records.js','catalog.js','play.js','vendor/ui/ui.js','vendor/ui/ui.css','vendor/ui/LICENSE']){
+ copyFileSync(f,'_site/'+f.split('/').pop())
+}
+const nav=header({site:'play',home:'/',source:'https://github.com/oz-coden/play.oz-coden.com'}).replace('oz-coden Links','oz-coden Play')
+const foot=footer('play').replace('https://tools.oz-coden.com/errors/','/errors/').replace('ゲームと小ネタ','エラー図鑑')
+const random='<button class="ui-button primary" data-random>ランダムに遊ぶ</button>'
+const modes='<div class="modes"><button data-mode="normal">通常</button><button data-mode="expert">上級</button></div>'
+const privacy='<p class="fine" id="privacy">記録はこのブラウザ内に保存します。ゲームの操作や成績は送信しません。 <a href="https://oz-coden.com/legal/">サイトについて</a></p>'
+function page(path,title,body,script='play.js'){
+ mkdirSync('_site/'+path,{recursive:true})
+ writeFileSync('_site/'+path+'index.html',`<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title} | oz-coden Play</title>${iconLink}<script src="/ui.js"></script><link rel="stylesheet" href="/ui.css"><link rel="stylesheet" href="/game.css"><script type="module" src="/${script}"></script></head>
+<body>${nav}<noscript>ゲームと記録の表示には JavaScript が必要です。</noscript>${body}${foot}</body></html>`)
+}
+const labels=['すべて','未クリア','クリア済み','HTTP 4xx','HTTP 5xx','Cloudflare','ジョーク・提案']
+const summary=`<section class="summary"><div class="line"><strong id="rank"></strong><a href="/awards/">実績を見る →</a></div><progress max="${games.length}" value="0"></progress><div class="line fine"><span id="count"></span><span id="hard"></span></div></section>`
+const heading=(text)=>`<div class="line title"><div class="ui-heading"><p class="ui-eyebrow">OZ / PLAY</p><h1>${text}</h1></div>${random}</div>`
+const list=games.map(({code,name,title,group})=>`<a class="entry" data-id="${code}" href="/errors/${code}/"><span class="number">${code}</span><span><b>${name}</b><small lang="en">${title}</small></span><span class="stats"></span><span class="arrow">→</span></a>`).join('')
+const catalog=`<main class="ui-main shelf">${heading('エラー図鑑')}<p class="intro">エラーコードを遊んで覚える、${games.length}のミニゲーム。どこから始めても大丈夫。</p>
+${summary}<div class="line filters">${modes}<select aria-label="絞り込み" id="filter">${labels.map(x=>'<option>'+x+'</option>').join('')}</select><input type="search" aria-label="ゲームを検索" placeholder="番号・名前で検索"></div>
+<div id="list">${list}</div><p hidden id="empty">該当するゲームがありません。</p><p class="fine">通常・上級のどちらかでクリアするとクリア率に加算。最速タイムと最少手数は難易度別に記録します。</p>${privacy}</main>`
+page('errors/','エラー図鑑',catalog)
+page('','エラー図鑑',catalog)
+page('awards/','実績と称号',`<main class="ui-main shelf"><a class="back" href="/errors/">← エラー図鑑</a>${heading('実績と称号')}${summary.replace('<a href="/awards/">実績を見る →</a>','<span id="earned"></span>')}<div id="awards"></div>${privacy}</main>`)
+for(const {code,title,name,help,group,info,url,limit} of games){
+ const maps=[404,410,483].includes(code)?'<script type="application/json" id="levels">'+JSON.stringify(levels(code))+'</script>':''
+ page('errors/'+code+'/',code+' '+title,`<main class="ui-main play" data-code="${code}" style="--ink:var(--${code>=520?'orange':code>=500?'violet':'blue'})">
+ <div class="line"><a class="back" href="/errors/">← エラー図鑑</a>${modes}</div>
+ <div class="ui-heading"><p class="ui-eyebrow">${code} · ${group}</p><h1 lang="en">${title}</h1></div>
+ <section class="ui-panel"><h2>${name}</h2><p class="ui-description">${help}</p>
+ <div class="line fine"><strong id="clock"></strong><span id="steps"></span></div>
+ <div id="board"></div>${maps}<div id="controls"></div><p role="status" tabindex="-1" id="message"></p>
+ <div class="replay"><button class="ui-button" id="reset" hidden>やり直す</button><button class="ui-button" id="another" hidden>別の面へ</button></div>
+ </section><div class="line fine personal"><span id="best"></span><a href="/awards/">実績と称号 →</a></div>
+ <section class="note"><h2>${code} って？</h2><p>${info}</p><a href="${url}" rel="noreferrer">出典を読む ↗</a></section>
+ <div class="line"><a href="/errors/">図鑑に戻る</a>${random}</div>${privacy}</main>`,'game.js')
+}
+writeFileSync('_site/404.html','<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>404 | Play</title><link rel="stylesheet" href="/ui.css"><main class="ui-main"><h1>404 · 迷子のページ</h1><p>ページが見つかりません。</p><a href="/errors/404/">迷路で遊ぶ</a> · <a href="/errors/">エラー図鑑</a></main></html>')
