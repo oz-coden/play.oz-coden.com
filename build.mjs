@@ -53,3 +53,5 @@ writeFileSync('_site/404.html',`<!doctype html><html lang="ja"><head><meta chars
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>404 | Play</title>${iconLink}<link rel="stylesheet" href="/ui.css"><script src="/ui.js"></script></head>
 <body>${nav}<main class="ui-main"><h1>404 · 迷子のページ</h1><p>ページが見つかりません。</p><a href="/errors/404/">迷路で遊ぶ</a> · <a href="/errors/">エラー図鑑</a></main>${foot}</body></html>`)
+
+writeFileSync('_site/_redirects', readFileSync('decoys.txt'))
