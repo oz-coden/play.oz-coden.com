@@ -336,7 +336,7 @@ function start(change=false) {
     first?.focus({preventScroll:true});
 }
 document.addEventListener('keydown',e=>{
-    if(!active || e.altKey || e.ctrlKey || e.metaKey || e.isComposing || e.target.closest('select,input,textarea,[contenteditable]')) return;
+    if(!active || e.altKey || e.ctrlKey || e.metaKey || e.isComposing || e.target.closest('dialog,select,input,textarea,[contenteditable]')) return;
     if(code===401 && e.key==='Backspace'){
         e.preventDefault()
         if(!e.repeat)controls.querySelector('[data-erase]').click()

@@ -1,6 +1,6 @@
 import {games} from './catalog.js'
 import {levels} from './levels.mjs'
-import {header,footer,iconLink} from './vendor/ui/site.mjs'
+import {header,crumbs,footer,iconLink} from './vendor/ui/site.mjs'
 import {readFileSync,writeFileSync,mkdirSync,rmSync,copyFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 for(const [file,hash] of Object.entries(JSON.parse(readFileSync('shared-ui.json')).hashes)){
@@ -35,11 +35,11 @@ ${summary}<div class="line filters">${modes}<select aria-label="絞り込み" id
 <div id="list">${list}</div><p hidden id="empty">該当するゲームがありません。</p><p class="fine">通常・上級のどちらかでクリアするとクリア率に加算。最速タイムと最少手数は難易度別に記録します。</p>${privacy}</main>`
 page('errors/','エラー図鑑',catalog)
 page('','エラー図鑑',catalog)
-page('awards/','実績と称号',`<main class="ui-main shelf"><a class="back" href="/errors/">← エラー図鑑</a>${heading('実績と称号')}${summary.replace('<a href="/awards/">実績を見る →</a>','<span id="earned"></span>')}<div id="awards"></div>${privacy}</main>`)
+page('awards/','実績と称号',`<main class="ui-main shelf">${crumbs([['/errors/','Play'],[null,'実績と称号']])}${heading('実績と称号')}${summary.replace('<a href="/awards/">実績を見る →</a>','<span id="earned"></span>')}<div id="awards"></div>${privacy}</main>`)
 for(const {code,title,name,help,group,info,url,limit} of games){
  const maps=[404,410,483].includes(code)?'<script type="application/json" id="levels">'+JSON.stringify(levels(code))+'</script>':''
  page('errors/'+code+'/',code+' '+title,`<main class="ui-main play" data-code="${code}" style="--ink:var(--${code>=520?'orange':code>=500?'violet':'blue'})">
- <div class="line"><a class="back" href="/errors/">← エラー図鑑</a>${modes}</div>
+ <div class="line">${crumbs([['/','Play'],['/errors/','エラー図鑑'],[null,String(code)]])}${modes}</div>
  <div class="ui-heading"><p class="ui-eyebrow">${code} · ${group}</p><h1 lang="en">${title}</h1></div>
  <section class="ui-panel"><h2>${name}</h2><p class="ui-description">${help}</p>
  <div class="line fine"><strong id="clock"></strong><span id="steps"></span></div>
