@@ -1,3 +1,4 @@
+import {gamePage} from './nice-try/page.mjs'
 import {games} from './catalog.js'
 import {levels} from './levels.mjs'
 import {header,crumbs,footer,iconLink} from './vendor/ui/site.mjs'
@@ -55,3 +56,10 @@ writeFileSync('_site/404.html',`<!doctype html><html lang="ja"><head><meta chars
 <body>${nav}<main class="ui-main"><h1>404 · 迷子のページ</h1><p>ページが見つかりません。</p><a href="/errors/404/">迷路で遊ぶ</a> · <a href="/errors/">エラー図鑑</a></main>${foot}</body></html>`)
 
 writeFileSync('_site/_redirects', readFileSync('decoys.txt'))
+
+const hidden = '_site/errors/nice-try'
+mkdirSync(hidden, {recursive:true})
+// Keep search as a regular link: this page does not fetch a search index.
+writeFileSync(hidden+'/index.html', gamePage(nav.replace('oz-icon oz-find"', 'oz-icon"'), iconLink))
+copyFileSync('nice-try/mine.js', hidden+'/mine.js')
+copyFileSync('nice-try/headers', '_site/_headers')

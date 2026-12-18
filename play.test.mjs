@@ -58,3 +58,15 @@ for(const code of [404,410,483])test(code+' has 128 independent solvable boards'
  assert.equal(new Set(boards).size,128)
  for(const board of boards)assert(solve(board,code)?.length>0)
 })
+
+test('Nice try is reachable outside the game catalog and never redirects itself',()=>{
+ const path='/errors/nice-try/'
+ const html=readFileSync('_site'+path+'index.html','utf8')
+ assert.match(html,/content="noindex,nofollow"/)
+ assert(html.includes(path+'mine.js') && existsSync('_site'+path+'mine.js'))
+ assert(!html.includes('/_share/'))
+ assert(!readFileSync('_site/errors/index.html','utf8').includes(path))
+ const rules=readFileSync('_site/_redirects','utf8').trim().split('\n')
+ assert(rules.includes('/.env* https://play.oz-coden.com'+path+' 302'))
+ for(const rule of rules) assert(!path.startsWith(rule.split('*')[0]))
+})
