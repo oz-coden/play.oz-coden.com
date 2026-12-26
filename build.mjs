@@ -1,7 +1,7 @@
 import {gamePage} from './nice-try/page.mjs'
 import {games} from './catalog.js'
 import {levels} from './levels.mjs'
-import {header,crumbs,footer,iconLink,directoryTags,directoryFilters,row} from './vendor/ui/site.mjs'
+import {header,crumbs,footer,iconLink,directoryTags,directoryFilters,row,sitemapFiles} from './vendor/ui/site.mjs'
 import {readFileSync,writeFileSync,mkdirSync,rmSync,copyFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 for(const [file,hash] of Object.entries(JSON.parse(readFileSync('shared-ui.json')).hashes)){
@@ -17,8 +17,10 @@ const foot=footer('play')
 const random='<button class="ui-button primary" data-random>ランダムに遊ぶ</button>'
 const modes='<div class="modes"><button data-mode="normal">通常</button><button data-mode="expert">上級</button></div>'
 const privacy='<p class="fine" id="privacy">記録はこのブラウザ内に保存します。ゲームの操作や成績は送信しません。</p>'
+const publicRoutes=new Set()
 function page(path,title,body,script='play.js'){
  const canonical='/'+(path||'errors/')
+ publicRoutes.add(canonical)
  const match=games.find(g=>path==='errors/'+g.code+'/')
  const description=match?match.name+'。'+match.info:path==='awards/'?'ゲームのクリア率、獲得した実績と称号を確認できます。':'HTTPやCloudflareのエラーの意味をミニゲームで学べる図鑑です。'
  mkdirSync('_site/'+path,{recursive:true})
@@ -56,6 +58,9 @@ for(const {code,title,name,help,group,info,url,limit} of games){
  </section><div class="line fine personal"><span id="best"></span><a href="/awards/">実績と称号 →</a></div>
  <section class="note"><h2>${code} って？</h2><p>${info}</p><a href="${url}" rel="noreferrer">出典を読む ↗</a></section>
  <div class="line"><a href="/errors/">図鑑に戻る</a>${random}</div>${privacy}</main>`,'game.js')
+}
+for(const [name,body] of Object.entries(sitemapFiles('https://play.oz-coden.com',publicRoutes))){
+ writeFileSync('_site/'+name,body)
 }
 writeFileSync('_site/404.html',`<!doctype html><html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
