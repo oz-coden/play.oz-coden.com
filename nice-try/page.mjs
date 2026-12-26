@@ -1,4 +1,4 @@
-export function gamePage(navigation, iconLink) {
+export function gamePage(navigation, iconLink, foot='') {
   return `<!doctype html>
 <html lang="ja">
 <head>
@@ -67,7 +67,7 @@ footer{font-size:.875rem;color:var(--sub);margin-top:1.5rem}
 <p>最初の列に選んだ候補を XOR（排他的論理和）します。たとえば 1010 と 1100 を重ねると 0110。残った列と同じ候補があれば、あと1枚で全部消せます。</p>
 </details>
 <footer>ゲーム専用の計算です。暗号資産の採掘や計算結果の送信は行いません。<p><a href="/">Play に戻る</a></p></footer>
-</main>
+</main>${foot}
 <script type="module" src="/errors/nice-try/mine.js"></script>
 </body></html>\n`;
 }

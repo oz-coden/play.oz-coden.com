@@ -1,7 +1,7 @@
 import {gamePage} from './nice-try/page.mjs'
 import {games} from './catalog.js'
 import {levels} from './levels.mjs'
-import {header,crumbs,footer,iconLink} from './vendor/ui/site.mjs'
+import {header,crumbs,footer,iconLink,directoryTags,directoryFilters,row} from './vendor/ui/site.mjs'
 import {readFileSync,writeFileSync,mkdirSync,rmSync,copyFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 for(const [file,hash] of Object.entries(JSON.parse(readFileSync('shared-ui.json')).hashes)){
@@ -16,24 +16,31 @@ const nav=header({site:'play',home:'/',source:'https://github.com/oz-coden/play.
 const foot=footer('play')
 const random='<button class="ui-button primary" data-random>ランダムに遊ぶ</button>'
 const modes='<div class="modes"><button data-mode="normal">通常</button><button data-mode="expert">上級</button></div>'
-const privacy='<p class="fine" id="privacy">記録はこのブラウザ内に保存します。ゲームの操作や成績は送信しません。 <a href="https://oz-coden.com/legal/">サイトについて</a></p>'
+const privacy='<p class="fine" id="privacy">記録はこのブラウザ内に保存します。ゲームの操作や成績は送信しません。</p>'
 function page(path,title,body,script='play.js'){
- const canonical='https://play.oz-coden.com/'+(path||'errors/')
+ const canonical='/'+(path||'errors/')
  const match=games.find(g=>path==='errors/'+g.code+'/')
  const description=match?match.name+'。'+match.info:path==='awards/'?'ゲームのクリア率、獲得した実績と称号を確認できます。':'HTTPやCloudflareのエラーの意味をミニゲームで学べる図鑑です。'
  mkdirSync('_site/'+path,{recursive:true})
  writeFileSync('_site/'+path+'index.html',`<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="canonical" href="${canonical}"><meta name="description" content="${description}">
+${directoryTags('play',canonical,title,description)}<meta name="description" content="${description}">
 <title>${title} | oz-coden Play</title>${iconLink}<script src="/ui.js"></script><link rel="stylesheet" href="/ui.css"><link rel="stylesheet" href="/game.css"><script type="module" src="/${script}"></script></head>
 <body>${nav}<noscript>ゲームと記録の表示には JavaScript が必要です。</noscript>${body}${foot}</body></html>`)
 }
-const labels=['すべて','未クリア','クリア済み','HTTP 4xx','HTTP 5xx','Cloudflare','ジョーク・提案']
+const groupLabel=group=>['ジョーク','提案'].includes(group)?'ジョーク・提案':group
+const labels=['未クリア','クリア済み',...new Set(games.map(g=>groupLabel(g.group)))]
 const summary=`<section class="summary"><div class="line"><strong id="rank"></strong><a href="/awards/">実績を見る →</a></div><progress max="${games.length}" value="0"></progress><div class="line fine"><span id="count"></span><span id="hard"></span></div></section>`
 const heading=(text)=>`<div class="line title"><div class="ui-heading"><p class="ui-eyebrow">OZ / PLAY</p><h1>${text}</h1></div>${random}</div>`
-const list=games.map(({code,name,title,group})=>`<a class="entry" data-id="${code}" href="/errors/${code}/"><span class="number">${code}</span><span><b>${name}</b><small lang="en">${title}</small></span><span class="stats"></span><span class="arrow">→</span></a>`).join('')
-const catalog=`<main class="ui-main shelf">${heading('エラー図鑑')}<p class="intro">エラーコードを遊んで覚える、${games.length}のミニゲーム。どこから始めても大丈夫。</p>
-${summary}<div class="line filters">${modes}<select aria-label="絞り込み" id="filter">${labels.map(x=>'<option>'+x+'</option>').join('')}</select><input type="search" aria-label="ゲームを検索" placeholder="番号・名前で検索"></div>
-<div id="list">${list}</div><p hidden id="empty">該当するゲームがありません。</p><p class="fine">通常・上級のどちらかでクリアするとクリア率に加算。最速タイムと最少手数は難易度別に記録します。</p>${privacy}</main>`
+const list=games.map(({code,name,title,group})=>row({
+ href:'/errors/'+code+'/',title:name,description:title,group:code+' · '+group,
+ color:code>=520?'orange':code>=500?'violet':'blue',recordId:code,descriptionLang:'en'
+})).join('')
+const catalog=`<main class="ui-main ui-directory">
+<div class="ui-heading"><h1>エラー図鑑<span aria-hidden="true">.</span></h1>
+<p class="ui-description">エラーコードを遊んで覚える、${games.length}のミニゲーム。どこから始めても大丈夫。</p></div>
+${summary}<div class="line game-actions">${modes}${random}</div>
+${directoryFilters({name:'ゲームを検索',placeholder:'番号・名前・説明で検索',group:'絞り込み',all:'すべて',selectId:'filter',choices:labels})}
+<div class="ui-list" id="list">${list}</div><p class="fine">通常・上級のどちらかでクリアするとクリア率に加算。最速タイムと最少手数は難易度別に記録します。</p>${privacy}</main>`
 page('errors/','エラー図鑑',catalog)
 page('','エラー図鑑',catalog)
 page('awards/','実績と称号',`<main class="ui-main shelf">${crumbs([['/errors/','Play'],[null,'実績と称号']])}${heading('実績と称号')}${summary.replace('<a href="/awards/">実績を見る →</a>','<span id="earned"></span>')}<div id="awards"></div>${privacy}</main>`)
@@ -60,6 +67,6 @@ writeFileSync('_site/_redirects', readFileSync('decoys.txt'))
 const hidden = '_site/errors/nice-try'
 mkdirSync(hidden, {recursive:true})
 // Keep search as a regular link: this page does not fetch a search index.
-writeFileSync(hidden+'/index.html', gamePage(nav.replace('oz-icon oz-find"', 'oz-icon"'), iconLink))
+writeFileSync(hidden+'/index.html', gamePage(nav.replace('oz-icon oz-find"', 'oz-icon"'), iconLink,foot))
 copyFileSync('nice-try/mine.js', hidden+'/mine.js')
 copyFileSync('nice-try/headers', '_site/_headers')
