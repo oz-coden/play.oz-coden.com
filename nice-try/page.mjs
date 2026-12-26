@@ -1,4 +1,4 @@
-export function gamePage(navigation, iconLink, foot='') {
+export function gamePage(navigation, iconLink, foot='', mainTarget='') {
   return `<!doctype html>
 <html lang="ja">
 <head>
@@ -43,7 +43,7 @@ footer{font-size:.875rem;color:var(--sub);margin-top:1.5rem}
 </style>
 </head>
 <body>${navigation}
-<main>
+<main ${mainTarget}>
 <h1>Nice try<span>.</span></h1>
 <p>お探しのファイル、これを解いたら見れるかも…？</p>
 <section aria-labelledby="task">

@@ -1,7 +1,7 @@
 import {gamePage} from './nice-try/page.mjs'
 import {games} from './catalog.js'
 import {levels} from './levels.mjs'
-import {header,crumbs,footer,iconLink,directoryTags,directoryFilters,row,sitemapFiles} from './vendor/ui/site.mjs'
+import {header,mainTarget,crumbs,footer,iconLink,directoryTags,directoryFilters,row,sitemapFiles} from './vendor/ui/site.mjs'
 import {readFileSync,writeFileSync,mkdirSync,rmSync,copyFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 for(const [file,hash] of Object.entries(JSON.parse(readFileSync('shared-ui.json')).hashes)){
@@ -37,7 +37,7 @@ const list=games.map(({code,name,title,group})=>row({
  href:'/errors/'+code+'/',title:name,description:title,group:code+' · '+group,
  color:code>=520?'orange':code>=500?'violet':'blue',recordId:code,descriptionLang:'en'
 })).join('')
-const catalog=`<main class="ui-main ui-directory">
+const catalog=`<main ${mainTarget} class="ui-main ui-directory">
 <div class="ui-heading"><h1>エラー図鑑<span aria-hidden="true">.</span></h1>
 <p class="ui-description">エラーコードを遊んで覚える、${games.length}のミニゲーム。どこから始めても大丈夫。</p></div>
 ${summary}<div class="line game-actions">${modes}${random}</div>
@@ -45,10 +45,10 @@ ${directoryFilters({name:'ゲームを検索',placeholder:'番号・名前・説
 <div class="ui-list" id="list">${list}</div><p class="fine">通常・上級のどちらかでクリアするとクリア率に加算。最速タイムと最少手数は難易度別に記録します。</p>${privacy}</main>`
 page('errors/','エラー図鑑',catalog)
 page('','エラー図鑑',catalog)
-page('awards/','実績と称号',`<main class="ui-main shelf">${crumbs([['/errors/','Play'],[null,'実績と称号']])}${heading('実績と称号')}${summary.replace('<a href="/awards/">実績を見る →</a>','<span id="earned"></span>')}<div id="awards"></div>${privacy}</main>`)
+page('awards/','実績と称号',`<main ${mainTarget} class="ui-main shelf">${crumbs([['/errors/','Play'],[null,'実績と称号']])}${heading('実績と称号')}${summary.replace('<a href="/awards/">実績を見る →</a>','<span id="earned"></span>')}<div id="awards"></div>${privacy}</main>`)
 for(const {code,title,name,help,group,info,url,limit} of games){
  const maps=[404,410,483].includes(code)?'<script type="application/json" id="levels">'+JSON.stringify(levels(code))+'</script>':''
- page('errors/'+code+'/',code+' '+title,`<main class="ui-main play" data-code="${code}" style="--ink:var(--${code>=520?'orange':code>=500?'violet':'blue'})">
+ page('errors/'+code+'/',code+' '+title,`<main ${mainTarget} class="ui-main play" data-code="${code}" style="--ink:var(--${code>=520?'orange':code>=500?'violet':'blue'})">
  <div class="line">${crumbs([['/','Play'],['/errors/','エラー図鑑'],[null,String(code)]])}${modes}</div>
  <div class="ui-heading"><p class="ui-eyebrow">${code} · ${group}</p><h1 lang="en">${title}</h1></div>
  <section class="ui-panel"><h2>${name}</h2><p class="ui-description">${help}</p>
@@ -65,13 +65,13 @@ for(const [name,body] of Object.entries(sitemapFiles('https://play.oz-coden.com'
 writeFileSync('_site/404.html',`<!doctype html><html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>404 | Play</title>${iconLink}<link rel="stylesheet" href="/ui.css"><script src="/ui.js"></script></head>
-<body>${nav}<main class="ui-main"><h1>404 · 迷子のページ</h1><p>ページが見つかりません。</p><a href="/errors/404/">迷路で遊ぶ</a> · <a href="/errors/">エラー図鑑</a></main>${foot}</body></html>`)
+<body>${nav}<main ${mainTarget} class="ui-main"><h1>404 · 迷子のページ</h1><p>ページが見つかりません。</p><a href="/errors/404/">迷路で遊ぶ</a> · <a href="/errors/">エラー図鑑</a></main>${foot}</body></html>`)
 
 writeFileSync('_site/_redirects', readFileSync('decoys.txt'))
 
 const hidden = '_site/errors/nice-try'
 mkdirSync(hidden, {recursive:true})
 // Keep search as a regular link: this page does not fetch a search index.
-writeFileSync(hidden+'/index.html', gamePage(nav.replace('oz-icon oz-find"', 'oz-icon"'), iconLink,foot))
+writeFileSync(hidden+'/index.html', gamePage(nav.replace('oz-icon oz-find"', 'oz-icon"'), iconLink,foot,mainTarget))
 copyFileSync('nice-try/mine.js', hidden+'/mine.js')
 copyFileSync('nice-try/headers', '_site/_headers')
