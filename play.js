@@ -26,7 +26,7 @@ export function save(ms,moves,exact){
 }
 for(const b of document.querySelectorAll('[data-mode]')){
  b.setAttribute('aria-pressed',b.dataset.mode===mode)
- b.onclick=()=>{if(b.dataset.mode!==mode) location.assign(location.pathname+(expert?'':'?mode=expert'))}
+ b.onclick=()=>{if(b.dataset.mode!==mode) location.assign(location.pathname+(expert?'':'?mode=expert')+location.hash)}
 }
 for(const a of document.querySelectorAll('a[href="/errors/"],a[href="/awards/"]'))a.href+=suffix
 const rows=[...document.querySelectorAll('.entry')]
@@ -49,23 +49,22 @@ function refresh(){
    return
  }
  const filter=$('#filter').value
- const term=$('input[type=search]').value.trim().toLowerCase()
+ const terms=OzUI.words($('#query').value)
+ let visible=0
  rows.forEach((row,i)=>{
-   const {code,group,title,name,info}=games[i]
+   const {code,group,title,name,info,help}=games[i]
    const r=state[code][mode],stats=row.querySelector('.stats')
    stats.textContent=(r?'✓ クリア　':'')+format(r)
    stats.classList.toggle('done',!!r)
    row.href='/errors/'+code+'/'+suffix
-   const match=filter==='すべて'||filter===group||(filter==='ジョーク・提案'&&[418,483].includes(code))||(filter==='未クリア'&&!r)||(filter==='クリア済み'&&r)
-   row.hidden=!match||![code,title,name,info,group].join(' ').toLowerCase().includes(term)
+   const match=!filter||filter===group||(filter==='ジョーク・提案'&&['ジョーク','提案'].includes(group))||(filter==='未クリア'&&!r)||(filter==='クリア済み'&&r)
+   row.hidden=!match||!OzUI.matches(OzUI.normalize([code,title,name,info,help,group].join(' ')),terms)
+   if(!row.hidden)visible++
  })
- $('#empty').hidden=rows.some(r=>!r.hidden)
- $('[data-random]').disabled=!$('#empty').hidden
+ $('#result').textContent=visible?visible+' 件のゲーム':'該当するゲームはありません。検索語や絞り込みを変更してください。'
+ $('[data-random]').disabled=!visible
 }
-if(rows.length){
- $('#filter').onchange=refresh
- $('input[type=search]').oninput=refresh
-}
+if(rows.length)OzUI.bindDirectory(refresh)
 window.addEventListener('pageshow',refresh)
 window.addEventListener('storage',refresh)
-refresh()
+if(!rows.length)refresh()

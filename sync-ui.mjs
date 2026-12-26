@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto'
 
 const source = process.argv[2]
 if (!source) throw Error('npm run sync:ui -- ../oz-coden.com')
-const content = ['site.mjs','ui.css','ui.js'].map(name =>
+const content = ['site.mjs','menus.mjs','ui.css','ui.js'].map(name =>
   [name,readFileSync(join(source,'shared/ui',name))])
 mkdirSync('vendor/ui',{recursive:true})
 const hashes = {}
