@@ -43,6 +43,8 @@ const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
 try{
  const p=await b.newPage({viewport:{width:390,height:820},colorScheme:'dark'})
  p.setDefaultTimeout(1600)
+ // Loading Chromium and site assets can take longer than a single game action.
+ p.setDefaultNavigationTimeout(8000)
  const url='https://play.test/'
  const errors=[];p.on('pageerror',e=>errors.push(e.message))
  await p.route('**/*',route=>{
@@ -107,7 +109,25 @@ try{
  await p.click('#reset')
  assert.equal(await p.locator('[data-loss]').count(),0)
  await p.goto(url+'errors/401/')
- await p.click('#controls button')
+ const startButton=p.getByRole('button',{name:'ゲーム開始'})
+ for(const colorScheme of ['light','dark']){
+  await p.emulateMedia({colorScheme})
+  await p.waitForSelector('html[data-theme="'+colorScheme+'"]')
+  for(const hover of [false,true]){
+   if(hover)await startButton.hover()
+   else await p.mouse.move(1,1)
+   assert(await startButton.evaluate(el=>{
+    const css=getComputedStyle(el)
+    const luminance=value=>value.match(/\d+/g).slice(0,3).reduce((total,c,i)=>{
+     const v=Number(c)/255
+     return total+[.2126,.7152,.0722][i]*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4)
+    },0)
+    const a=luminance(css.color),b=luminance(css.backgroundColor)
+    return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=4.5
+   }),colorScheme+' start button contrast, hover='+hover)
+  }
+ }
+ await startButton.click()
  const buttons=p.locator('#controls button')
  await buttons.nth(0).click()
  await buttons.nth(2).click()

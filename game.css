@@ -5,7 +5,7 @@
 #board { margin:24px auto 20px; text-align:center; font-size:clamp(1.25rem,5vw,1.75rem); font-weight:700; font-variant-numeric:tabular-nums; color:var(--ink); }
 #controls { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
 #controls button { min-width:44px; padding:8px 12px; }
-#controls button:hover:not(:disabled) { color:var(--ink); border-color:currentColor; }
+#controls button:not(.primary):hover:not(:disabled) { color:var(--ink); border-color:currentColor; }
 #message { min-height:1.6em; text-align:center; color:var(--sub); font-size:.9375rem; margin:16px 0; }
 #message[data-win] { color:var(--green); font-weight:700; }
 #reset, #another { border-color:var(--rule); font-size:.875rem; color:var(--sub); }
@@ -102,7 +102,7 @@ progress {appearance:none;border:0;border-radius:6px;overflow:hidden;height:6px;
 .play[data-code="401"] #controls { max-width:245px; margin:auto }
 .play[data-code="401"] #controls button { flex:1 0 28% }
 .play[data-code="401"] #controls button:nth-child(n+4) { flex-basis:42% }
-.play[data-code="401"] #controls button:last-child:enabled { color:var(--ink); border-color:currentColor }
+.play[data-code="401"] #controls button:last-child:enabled:not(.primary) { color:var(--ink); border-color:currentColor }
 
 /* The thumb center travels from one radius inside the track to the other. */
 .play[data-code="411"] { --radius:10px; --knob:calc(2 * var(--radius)) }
