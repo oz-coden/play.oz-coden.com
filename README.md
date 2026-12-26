@@ -16,7 +16,7 @@ Cloudflare Workers Builds では main を接続し、Worker 名に oz-coden-play
 
 ## 構成
 
-- catalog.js でコードの説明、出典、制限時間を管理する。418 と 483 は標準のエラーと区別する。
+- catalog.js でコードの説明、出典、制限時間を管理する。418 と 483 は標準のエラーと区別する。公開カタログの変更時には oz-coden.com のサイト横断検索も更新する。
 - game.js は盤面と操作、levels.mjs は生成面、records.js は記録と実績を担当する。
 - 初期の10作は oz-coden/tools.oz-coden.com の errors から移植した。共通UIは npm run sync:ui -- ../oz-coden.com で更新し、shared-ui.json と一緒にコミットする。
 
