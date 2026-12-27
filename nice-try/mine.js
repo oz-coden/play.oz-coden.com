@@ -77,7 +77,7 @@ async function begin() {
   byId('rule').textContent = '下の候補を押すと、1 の位置だけ反転します。指定枚数で全部 0 にして「検証」を押そう。';
   choices.replaceChildren(...values.map((value, i) => {
     const button = document.createElement('button');
-    button.className = 'chip';
+    button.className = 'ui-button chip';
     button.setAttribute('aria-label', '候補 ' + i + '、' + binary(value).split('').join(' '));
     const label = document.createElement('small');
     label.textContent = '#' + digits(i);

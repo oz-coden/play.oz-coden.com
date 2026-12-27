@@ -298,7 +298,7 @@ function ready(change=false){
     message.removeAttribute('data-win')
     message.removeAttribute('data-loss')
     message.textContent=code===429?'開始してから1〜2秒後に最初の送信を。':'開始すると計測が始まります。'
-    button('ゲーム開始',()=>start(change)).classList.add('primary')
+    button('ゲーム開始',()=>start(change)).classList.add('ui-button-primary')
 }
 function start(change=false) {
     begin=performance.now()

@@ -9,35 +9,31 @@ export function gamePage(navigation, iconLink, foot='', mainTarget='') {
 ${iconLink}<link rel="stylesheet" href="/ui.css"><script src="/ui.js"></script>
 <style>
 @scope (main) {
-:scope{width:min(100%,44rem);margin:auto;padding:clamp(1.8rem,6vw,4rem) 1rem}
-h1{font-size:clamp(2rem,6vw,3rem);letter-spacing:-.05em;line-height:1.2;margin:0}
+:scope{width:min(100%,var(--ui-reading-width));margin:auto;padding:clamp(1.8rem,6vw,4rem) 1rem}
+h1{font-size:var(--ui-title);letter-spacing:-.05em;line-height:1.2;margin:0}
 h1 span,#level,summary{color:var(--blue)}
 p{margin:.65rem 0;color:var(--sub)}
 section{margin:1.6rem 0 1rem;border-block:1px solid var(--rule);padding:1.2rem 0}
-h2{font-size:1.2rem;margin:.4rem 0}
-#level,#block,.chip,output{font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums}
-#level,#block{font-size:.85rem}
+h2{font-size:var(--ui-section);margin:.4rem 0}
+#level,#block,.chip,output{font-family:var(--ui-mono);font-variant-numeric:tabular-nums}
+#level,#block{font-size:var(--ui-caption)}
 #block{color:var(--sub);overflow-wrap:anywhere}
 .line,.actions{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem}
-button{min-height:44px;border:1px solid var(--ui-control-border);border-radius:8px;background:var(--bg);color:var(--fg);padding:.5rem .9rem}
-button:enabled:hover{background:var(--quiet)}
-#submit{color:var(--bg);background:var(--blue);border-color:var(--blue);font-weight:bold}
-#submit:enabled:hover{filter:brightness(.93)}
 #choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin:1rem 0}
-.chip{display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.55rem .1rem;font-size:.8rem}
-.chip small{color:var(--sub);font-size:.8rem}
+.chip{display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.55rem .1rem;font-size:var(--ui-compact)}
+.chip small{color:var(--sub);font-size:var(--ui-compact)}
 .chip[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);background:var(--quiet)}
 .chip[aria-pressed=true] small{color:var(--blue);font-weight:bold}
 .chip[aria-pressed=true] small:before{content:'✓ '}
 .bits{display:inline-flex;gap:.1em;font-weight:bold}
 .bits span{color:var(--sub)}
 .bits .on{color:var(--blue)}
-output{display:block;margin:.9rem 0;text-align:center;background:var(--quiet);border-radius:9px;padding:.7rem;font-size:clamp(1.2rem,5vw,1.75rem)}
+output{display:block;margin:.9rem 0;text-align:center;background:var(--quiet);border-radius:var(--ui-radius);padding:.7rem;font-size:clamp(1.2rem,5vw,1.75rem)}
 output .on{color:var(--orange)!important}
 #message{font-weight:600;min-height:1.6em;color:var(--fg)}
 #message[data-success=true]{color:var(--green)}
 summary{cursor:pointer;padding:.7rem 0}
-footer{font-size:.875rem;color:var(--sub);margin-top:1.5rem}
+footer{font-size:var(--ui-caption);color:var(--sub);margin-top:1.5rem}
 @media(max-width:410px){#choices{grid-template-columns:repeat(2,minmax(0,1fr))}.actions button{padding-inline:.65rem}}
 }
 </style>
@@ -56,8 +52,8 @@ footer{font-size:.875rem;color:var(--sub);margin-top:1.5rem}
 <div id="choices" role="group" aria-label="候補のハッシュ"></div>
 </div>
 <div class="actions">
-<button id="hint" hidden>ヒント</button><button id="clear" hidden>選択解除</button>
-<button id="submit" disabled>採掘を始める</button>
+<button class="ui-button" id="hint" hidden>ヒント</button><button class="ui-button" id="clear" hidden>選択解除</button>
+<button class="ui-button ui-button-primary" id="submit" disabled>採掘を始める</button>
 </div>
 <p id="message" role="status"></p>
 <noscript>このゲームには JavaScript が必要です。</noscript>
