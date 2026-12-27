@@ -14,8 +14,8 @@ for(const f of ['game.css','game.js','records.js','catalog.js','play.js','vendor
 }
 const nav=header({site:'play',home:'/',source:'https://github.com/oz-coden/play.oz-coden.com'})
 const foot=footer('play')
-const random='<button class="ui-button primary" data-random>ランダムに遊ぶ</button>'
-const modes='<div class="modes"><button data-mode="normal">通常</button><button data-mode="expert">上級</button></div>'
+const random='<button class="ui-button ui-button-primary" data-random>ランダムに遊ぶ</button>'
+const modes='<div class="modes ui-switch" role="group" aria-label="難易度"><button data-mode="normal">通常</button><button data-mode="expert">上級</button></div>'
 const privacy='<p class="fine" id="privacy">記録はこのブラウザ内に保存します。ゲームの操作や成績は送信しません。</p>'
 const publicRoutes=new Set()
 function page(path,title,body,script='play.js'){
@@ -54,7 +54,7 @@ for(const {code,title,name,help,group,info,url,limit} of games){
  <section class="ui-panel"><h2>${name}</h2><p class="ui-description">${help}</p>
  <div class="line fine"><strong id="clock"></strong><span id="steps"></span></div>
  <div id="board"></div>${maps}<div id="controls"></div><p role="status" tabindex="-1" id="message"></p>
- <div class="replay"><button class="ui-button" id="reset" hidden>やり直す</button><button class="ui-button" id="another" hidden>別の面へ</button></div>
+ <div class="replay"><button class="ui-button ui-button-quiet" id="reset" hidden>やり直す</button><button class="ui-button ui-button-quiet" id="another" hidden>別の面へ</button></div>
  </section><div class="line fine personal"><span id="best"></span><a href="/awards/">実績と称号 →</a></div>
  <section class="note"><h2>${code} って？</h2><p>${info}</p><a href="${url}" rel="noreferrer">出典を読む ↗</a></section>
  <div class="line"><a href="/errors/">図鑑に戻る</a>${random}</div>${privacy}</main>`,'game.js')
