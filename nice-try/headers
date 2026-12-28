@@ -6,3 +6,7 @@
 /errors/nice-try/
   Cache-Control: public, max-age=0, must-revalidate, no-transform
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+
+/aurora-rhythm/runner*
+  X-Robots-Tag: noindex
+  Cache-Control: public, max-age=0, must-revalidate

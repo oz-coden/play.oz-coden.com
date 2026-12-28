@@ -37,3 +37,11 @@ export const games=entries.map(([code,title,name,help,info,limit,descriptionEn])
  code===483?'https://datatracker.ietf.org/doc/html/draft-banffy-httpbis-not-a-freezer-00':
  code===418?'https://www.rfc-editor.org/rfc/rfc2324#section-2.3.2':'https://www.iana.org/assignments/http-status-codes/'
 }))
+
+// Standalone games have their own rules and do not count toward the error collection.
+export const standalone=[
+ {slug:'aurora-rhythm',title:'Aurora Rhythm',group:'リズムゲーム',color:'violet',
+  description:'音に合わせて鍵盤を叩き、夜空にオーロラを描く。手持ちの音源で譜面も作れます。',
+  descriptionEn:'Play along with the music or make charts for your own audio.',
+  keywords:'音ゲー オーロラリズム 譜面作成 キーボード タッチ'}
+]

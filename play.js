@@ -34,6 +34,20 @@ $('[data-random]').onclick=()=>{
  const ids=rows.length?rows.filter(r=>!r.hidden).map(r=>r.dataset.id):games.map(g=>g.code).filter(id=>id!==code)
  if(ids.length) location.assign('/errors/'+ids[Math.floor(Math.random()*ids.length)]+'/'+suffix)
 }
+const badges=awards=>awards.map(([name,hint,ok])=>`<div class="line badge"><span><b>${name}</b><small>${hint}</small></span><span class="${ok?'done':''}">${ok?'✓ 獲得':'未獲得'}</span></div>`).join('')
+const rhythm=$('#auroraAwards')
+if(rhythm){
+ const update=async()=>{
+   try{
+     const {loadAuroraAwards}=await import('./aurora-awards.js')
+     rhythm.innerHTML=badges(await loadAuroraAwards())
+   }catch{
+     rhythm.textContent='演奏記録を読み込めませんでした。'
+   }
+ }
+ window.addEventListener('pageshow',update)
+ window.addEventListener('focus',update)
+}
 function refresh(){
  if(storage)state=read(storage,games)
  if(code)return best()
@@ -45,7 +59,7 @@ function refresh(){
  $('#hard').textContent='上級 '+hard+' / '+games.length
  if($('#awards')){
    $('#earned').textContent=awards.filter(a=>a[2]).length+' / '+awards.length+' 獲得'
-   $('#awards').innerHTML=awards.map(([name,hint,ok])=>`<div class="line badge"><span><b>${name}</b><small>${hint}</small></span><span class="${ok?'done':''}">${ok?'✓ 獲得':'未獲得'}</span></div>`).join('')
+   $('#awards').innerHTML=badges(awards)
    return
  }
  const filter=$('#filter').value
