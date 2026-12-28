@@ -9,7 +9,7 @@ for(const [file,hash] of Object.entries(JSON.parse(readFileSync('shared-ui.json'
 }
 rmSync('_site',{recursive:true,force:true})
 mkdirSync('_site')
-for(const f of ['game.css','game.js','records.js','aurora-awards.js','catalog.js','play.js','vendor/ui/ui.js','vendor/ui/ui.css']){
+for(const f of ['game.css','game.js','records.js','aurora-awards.js','aurora-index.js','catalog.js','play.js','vendor/ui/ui.js','vendor/ui/ui.css']){
  copyFileSync(f,'_site/'+f.split('/').pop())
 }
 const nav=header({site:'play',home:'/',source:'https://github.com/oz-coden/play.oz-coden.com'})
@@ -58,7 +58,7 @@ for(const {slug,title,description} of standalone){
  copyFileSync('releases/'+slug+'/runner.html','_site/'+slug+'/runner.html')
 }
 page('awards/','実績と称号',`<main ${mainTarget} class="ui-main shelf">${crumbs([['/','Play'],[null,'実績と称号']])}<div class="ui-heading"><h1>実績と称号</h1></div>
-<h2>Aurora Rhythm<a href="/aurora-rhythm/">演奏する →</a></h2>
+<div class="line"><h2>Aurora Rhythm<a href="/aurora-rhythm/">演奏する →</a></h2><span id="auroraCount" class="fine"></span></div>
 <div id="auroraAwards"></div>
 <div class="line"><h2>エラー図鑑<a href="/errors/">図鑑へ →</a></h2>${random}</div>${summary.replace('<a href="/awards/">実績を見る →</a>','<span id="earned"></span>')}<div id="awards"></div>${privacy}</main>`)
 for(const {code,title,name,help,group,info,url,limit} of games){

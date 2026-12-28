@@ -134,3 +134,4 @@ progress {appearance:none;border:0;border-radius:var(--ui-radius-sm);overflow:hi
 .shelf h2 a {margin-inline-start:14px;font-weight:500}
 .shelf .badge>span+span {white-space:nowrap}
 .shelf .badge>span:first-child {flex:1;min-width:9em}
+#auroraAwards summary {cursor:pointer; padding:14px 0; font-weight:650; border-bottom:1px solid var(--rule)}

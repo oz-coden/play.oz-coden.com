@@ -34,19 +34,35 @@ $('[data-random]').onclick=()=>{
  const ids=rows.length?rows.filter(r=>!r.hidden).map(r=>r.dataset.id):games.map(g=>g.code).filter(id=>id!==code)
  if(ids.length) location.assign('/errors/'+ids[Math.floor(Math.random()*ids.length)]+'/'+suffix)
 }
-const badges=awards=>awards.map(([name,hint,ok])=>`<div class="line badge"><span><b>${name}</b><small>${hint}</small></span><span class="${ok?'done':''}">${ok?'✓ 獲得':'未獲得'}</span></div>`).join('')
+const badges=awards=>awards.map(([name,hint,ok,secret])=>secret&&!ok?'<div class="line badge"><span><b>？？？</b><small>隠し実績</small></span><span>未獲得</span></div>':`<div class="line badge"><span><b>${name}</b><small>${hint}</small></span><span class="${ok?'done':''}">${ok?'✓ 獲得':'未獲得'}</span></div>`).join('')
 const rhythm=$('#auroraAwards')
 if(rhythm){
  const update=async()=>{
    try{
      const {loadAuroraAwards}=await import('./aurora-awards.js')
-     rhythm.innerHTML=badges(await loadAuroraAwards())
+     const rows=await loadAuroraAwards()
+     const groups=[['演奏',0,13],['高難易度',13,19],['譜面制作',19,22],['隠し実績',22,26]]
+     $('#auroraCount').textContent=rows.filter(r=>r[2]).length+' / '+rows.length+' 獲得'
+     for(const [name,start,end] of groups){
+       let group=rhythm.querySelector('#group'+start)
+       if(!group){
+         group=document.createElement('details')
+         group.id='group'+start
+         group.open=!start
+         group.innerHTML='<summary></summary><div></div>'
+         rhythm.append(group)
+       }
+       const items=rows.slice(start,end)
+       group.firstChild.textContent=name+'　'+items.filter(r=>r[2]).length+' / '+items.length
+       group.lastChild.innerHTML=badges(items)
+     }
    }catch{
      rhythm.textContent='演奏記録を読み込めませんでした。'
    }
  }
  window.addEventListener('pageshow',update)
  window.addEventListener('focus',update)
+ window.addEventListener('storage',update)
 }
 function refresh(){
  if(storage)state=read(storage,games)

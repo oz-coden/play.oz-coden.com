@@ -12,6 +12,9 @@ export function progress(games,state){
  ['お断り二人組','418 と 483 を両方クリア',[418,483].every(c=>some(c,Boolean))],
  ['雲の上の整備士','Cloudflare の6作をクリア',games.filter(g=>g.code>=520).every(g=>some(g.code,Boolean))],
  ['限界突破','上級で初クリア',hard>0],['完全復旧','全作を上級でクリア',hard===games.length])
+ awards.push(
+   ['迷路の達人','404 と 410 の上級をクリア',[404,410].every(c=>!!state[c]?.expert),true],
+   ['アイスティー','418 と 483 の上級をクリア',[418,483].every(c=>!!state[c]?.expert),true])
  return {done,hard,percent,rank,awards}
 }
 export function merge(old,ms,moves,exact){
