@@ -41,7 +41,7 @@ try{
  await click('openTrack')
  await click('fileTracksTab')
  await f.locator('#chartFile').setInputFiles({name:'test.arc',mimeType:'application/json',
-   buffer:Buffer.from(JSON.stringify({metadata:{title:'Test',baseBpm:120},chartEndTime:2000,notes:[{time:800,type:'Tap',lane:2}]}))})
+   buffer:Buffer.from(JSON.stringify({formatVersion:2,metadata:{title:'Test',baseBpm:120},chartEndTime:2000,notes:[{time:800,type:'Tap',lane:2}]}))})
  await click('importTrack')
  await click('go')
  await f.locator('#showResults').waitFor()
@@ -54,7 +54,7 @@ try{
  await click('openTrack')
  await click('fileTracksTab')
  await f.locator('#chartFile').setInputFiles({name:'edit.arc',mimeType:'application/json',
-   buffer:Buffer.from(JSON.stringify({metadata:{title:'Edit',baseBpm:120},chartEndTime:2000,notes:[{time:800,type:'Tap',lane:2}]}))})
+   buffer:Buffer.from(JSON.stringify({formatVersion:2,metadata:{title:'Edit',baseBpm:120},chartEndTime:2000,notes:[{time:800,type:'Tap',lane:2}]}))})
  await click('importTrack')
  await click('openEditors')
  await click('chartEdit')
