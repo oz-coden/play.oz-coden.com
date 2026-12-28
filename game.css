@@ -134,7 +134,7 @@ progress {appearance:none;border:0;border-radius:var(--ui-radius-sm);overflow:hi
 .award-game>summary span {display:inline-block;margin-left:8px;font-weight:400}
 .award-game>.summary {margin-top:0}
 .award-game>button {margin:14px 0}
-#auroraAwards details {border-top:1px solid var(--rule)}
-#auroraAwards .badge {padding-inline-start:18px}
+.award-game details {border-top:1px solid var(--rule)}
+.award-game .badge {padding-inline-start:18px}
 .shelf .badge>span+span {white-space:nowrap}
 .shelf .badge>span:first-child {flex:1;min-width:9em}

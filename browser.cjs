@@ -56,11 +56,56 @@ try{
  await p.clock.install({time:new Date('2026-01-01T00:00:00Z')});await p.clock.pauseAt(new Date('2026-01-01T00:01:00Z'))
  await p.addInitScript(()=>Math.random=()=>0)
  const {games}=await import('./catalog.js')
+ const ctrl='#controls button',grid='#board button'
+ const click=async(i,sel=ctrl)=>p.locator(sel).nth(i).evaluate(b=>b.click())
+ const seq=async(a,sel)=>{for(const i of a)await click(i,sel)}
+ const retry=async()=>{await click(0,'#reset');await click(0)}
+ const message=()=>p.textContent('#message')
+ await p.goto(url+'errors/425/')
+ await click(0)
+ for(let i=0;i<4;i++){await click(0);await retry()}
+ await p.clock.runFor(1800) // A timeout breaks the sequence.
+ assert.match(await message(),/時間切れ/)
+ for(let i=1;i<=5;i++){
+   await retry()
+   await click(0)
+   assert.equal((await message()).includes('待てない人'),i===5)
+ }
+ assert.match(await p.textContent('#best'),/未クリア/)
+ await p.goto(url+'awards/')
+ assert.equal(await p.textContent('#earned'),'1 / 26 獲得')
+ assert.match(await p.textContent('#count'),/^0 \/ 30/)
+ await p.goto(url+'errors/425/')
+ await click(0)
+ await p.clock.runFor(1301)
+ await click(0)
+ assert.doesNotMatch(await message(),/電光石火/)
+ await retry()
+ await p.clock.runFor(1300)
+ await click(0)
+ assert.match(await message(),/電光石火/)
+ await p.goto(url+'errors/508/')
+ await click(0)
+ const cycle=[0,2,3,4,5]
+ for(let i=0;i<4;i++){await seq(cycle);await retry()}
+ await retry() // Abandon an active game.
+ for(let i=1;i<=5;i++){
+   await seq(cycle)
+   assert.equal((await message()).includes('無限ループって怖くね？'),i===5)
+   if(i<5)await retry()
+ }
+ await p.goto(url+'errors/405/')
+ await seq([0,2,...Array(12).fill(0)]) // Even doubling zero disqualifies the run.
+ assert.doesNotMatch(await message(),/力こそパワー/)
+ await retry()
+ await seq(Array(12).fill(0))
+ assert.match(await message(),/力こそパワー/)
+ await p.goto(url+'errors/403/')
+ await click(0)
+ for(const n of [16,8,4,2,1]){await p.fill('input',String(n));await p.press('input','Enter')}
+ assert.match(await message(),/人間二分探索/)
  for(const mode of ['','?mode=expert'])for(const {code:id} of games){
   await p.goto(url+'errors/'+id+'/'+mode)
-  const ctrl='#controls button',grid='#board button'
-  const click=async(i,sel=ctrl)=>p.locator(sel).nth(i).evaluate(b=>b.click())
-  const seq=async(a,sel)=>{for(const i of a)await click(i,sel)}
   const text=()=>p.locator('#board').textContent()
   await click(0)
   if(id===400)for(const c of 'REQUEST')await p.locator('#controls button:enabled').filter({hasText:c}).first().evaluate(b=>b.click())
@@ -95,7 +140,14 @@ try{
  }
  await p.goto(url+'awards/')
  console.log(await p.innerText('#count'),await p.innerText('#hard'),await p.innerText('#earned'))
- assert.equal(await p.textContent('#earned'),'14 / 14 獲得')
+ assert.equal(await p.textContent('#earned'),'26 / 26 獲得')
+ await p.click('#expandAll')
+ assert.equal(await p.locator('#awards .badge .done:visible').count(),26)
+ for(const width of [320,390,1280]){
+   await p.setViewportSize({width,height:820})
+   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+ }
+ await p.setViewportSize({width:390,height:820})
  assert.equal(await p.textContent('#hard'),'上級 30 / 30')
  assert.deepEqual(errors,[])
  await p.goto(url+'errors/')
