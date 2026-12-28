@@ -68,6 +68,13 @@ try{
  await click('go')
  await unlocked('own-fail')
  await marks(5)
+ await p.click('#collapseAll')
+ assert.equal(await p.locator('main details[open]').count(),0)
+ await p.click('#expandAll')
+ assert.equal(await p.locator('main details[open]').count(),6)
+ await p.locator('main .award-game > summary').first().click()
+ assert.equal(await p.locator('#auroraAwards').isVisible(),false)
+ assert.equal(await p.locator('#awards').isVisible(),true)
  assert.deepEqual(errors,[])
  console.log('Game list, launch, interruption, completed play and independent achievements passed')
 }finally{await browser.close()}

@@ -57,10 +57,13 @@ for(const {slug,title,description} of standalone){
  <iframe src="runner.html" title="${title}" allow="fullscreen"></iframe></main>`,{script:null,description,stage:true})
  copyFileSync('releases/'+slug+'/runner.html','_site/'+slug+'/runner.html')
 }
-page('awards/','実績と称号',`<main ${mainTarget} class="ui-main shelf">${crumbs([['/','Play'],[null,'実績と称号']])}<div class="ui-heading"><h1>実績と称号</h1></div>
-<div class="line"><h2>Aurora Rhythm<a href="/aurora-rhythm/">演奏する →</a></h2><span id="auroraCount" class="fine"></span></div>
-<div id="auroraAwards"></div>
-<div class="line"><h2>エラー図鑑<a href="/errors/">図鑑へ →</a></h2>${random}</div>${summary.replace('<a href="/awards/">実績を見る →</a>','<span id="earned"></span>')}<div id="awards"></div>${privacy}</main>`)
+page('awards/','実績と称号',`<main ${mainTarget} class="ui-main shelf">${crumbs([['/','Play'],[null,'実績と称号']])}<div class="ui-heading line"><h1>実績と称号</h1>
+<div class="line"><button id="expandAll" class="ui-button ui-button-quiet">すべて開く</button><button id="collapseAll" class="ui-button ui-button-quiet">すべて閉じる</button></div></div>
+<details class="award-game" open><summary>Aurora Rhythm <span id="auroraCount" class="fine"></span></summary>
+<div id="auroraAwards"></div><a href="/aurora-rhythm/">演奏する →</a></details>
+<details class="award-game" open><summary>エラー図鑑 <span id="earned" class="fine"></span></summary>
+${summary.replace('<a href="/awards/">実績を見る →</a>','<a href="/errors/">図鑑へ →</a>')}
+<div id="awards"></div>${random}</details>${privacy}</main>`)
 for(const {code,title,name,help,group,info,url,limit} of games){
  const maps=[404,410,483].includes(code)?'<script type="application/json" id="levels">'+JSON.stringify(levels(code))+'</script>':''
  page('errors/'+code+'/',code+' '+title,`<main ${mainTarget} class="ui-main play" data-code="${code}" style="--ink:var(--${code>=520?'orange':code>=500?'violet':'blue'})">

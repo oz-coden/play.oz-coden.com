@@ -37,6 +37,13 @@ $('[data-random]').onclick=()=>{
 const badges=awards=>awards.map(([name,hint,ok,secret])=>secret&&!ok?'<div class="line badge"><span><b>？？？</b><small>隠し実績</small></span><span>未獲得</span></div>':`<div class="line badge"><span><b>${name}</b><small>${hint}</small></span><span class="${ok?'done':''}">${ok?'✓ 獲得':'未獲得'}</span></div>`).join('')
 const rhythm=$('#auroraAwards')
 if(rhythm){
+ let allOpen
+ const expand=open=>{
+   allOpen=open
+   for(const group of document.querySelectorAll('.shelf details'))group.open=open
+ }
+ $('#expandAll').onclick=()=>expand(true)
+ $('#collapseAll').onclick=()=>expand(false)
  const update=async()=>{
    try{
      const {loadAuroraAwards}=await import('./aurora-awards.js')
@@ -48,7 +55,7 @@ if(rhythm){
        if(!group){
          group=document.createElement('details')
          group.id='group'+start
-         group.open=!start
+         group.open=allOpen??(!start)
          group.innerHTML='<summary></summary><div></div>'
          rhythm.append(group)
        }
