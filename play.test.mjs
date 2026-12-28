@@ -70,3 +70,33 @@ test('Nice try is reachable outside the game catalog and never redirects itself'
  assert(rules.includes('/.env* https://play.oz-coden.com'+path+' 302'))
  for(const rule of rules) assert(!path.startsWith(rule.split('*')[0]))
 })
+
+import {auroraAwards} from './aurora-awards.js'
+import {standalone} from './catalog.js'
+test('Play separates the collection, error games and standalone releases',()=>{
+ const home=readFileSync('_site/index.html','utf8')
+ assert(home.includes('href="https://play.oz-coden.com/"'))
+ assert(home.includes('href="/errors/"'))
+ assert(!home.includes('runner.html'))
+ const xml=readFileSync('_site/sitemap.xml','utf8')
+ for(const {slug} of standalone){
+   assert(home.includes('href="/'+slug+'/"'))
+   assert(xml.includes('<loc>https://play.oz-coden.com/'+slug+'/</loc>'))
+   const path='_site/'+slug+'/'
+   assert(readFileSync(path+'index.html','utf8').includes('src="runner.html"'))
+   assert.deepEqual(readFileSync(path+'runner.html'),readFileSync('releases/'+slug+'/runner.html'))
+ }
+ assert(!xml.includes('runner.html'))
+})
+test('one completed performance earns a first play, higher marks accumulate across charts',()=>{
+ const earned=rows=>auroraAwards(rows).filter(a=>a[2]).map(a=>a[0])
+ assert.deepEqual(earned([]),[])
+ assert.deepEqual(earned([{plays:0,perfect:true}]),[])
+ const played={plays:1}
+ const fc={...played,fc:true}
+ const plus={...fc,fcPlus:true}
+ assert.deepEqual(earned([played]),['初めての演奏'])
+ assert.deepEqual(earned([fc]),['初めての演奏','FC'])
+ assert.deepEqual(earned([plus,played]),['初めての演奏','FC','FC+'])
+ assert.deepEqual(earned([{...plus,perfect:true},fc]),['初めての演奏','FC','FC+','AA · ALL AURORA'])
+})
