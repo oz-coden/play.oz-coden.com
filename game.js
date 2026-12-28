@@ -1,5 +1,5 @@
 'use strict';
-import {code,game,expert,save} from './play.js'
+import {code,game,expert,saveResult} from './play.js'
 const board = document.querySelector('#board');
 const controls = document.querySelector('#controls');
 const message = document.querySelector('#message');
@@ -33,14 +33,22 @@ function count(){
     actions++
     counter.textContent=actions+'手'
 }
-function end(text, win = true) {
+let streak=0
+window.addEventListener('pagehide',()=>{streak=0})
+function end(text, win = true, event) {
     if(finished)return
     const ms=Math.round(performance.now()-begin)
     if(limit && ms>limit*1000){win=false;text='制限時間を過ぎました。'}
     active=false
     clearInterval(tick)
     clock.textContent=(ms/1000).toFixed(2)+'秒'
-    if(win) text+=save(ms,actions,exact)
+    let mark=win ? event : undefined
+    if(code===425 || code===508){
+        const consecutive=code===425 ? event==='early' : win
+        streak=consecutive ? streak+1 : 0
+        if(streak===5)mark=code===425?'early':'loop'
+    }
+    if(win || mark)text+=saveResult({win,ms,moves:actions,exact,mark})
     finished = true;
     clearInterval(timer);
     message.toggleAttribute('data-win', win);
@@ -284,6 +292,7 @@ function maintenance() {
     });
 }
 function ready(change=false){
+    if(active)streak=0
     clearInterval(tick)
     clearInterval(timer)
     active=false
@@ -394,13 +403,14 @@ function combination(){
 }
 function arithmetic(){
     const goal=12+random(19)
-    let value=0
+    let value=0,ones=true
     const paint=()=>board.textContent=value+' → '+goal
     paint()
     for(const label of ['+1','+3','×2'])button(label,()=>{
+        if(label!=='+1')ones=false
         value=label==='×2'?value*2:value+Number(label)
         paint()
-        if(value>=goal)end('結果は '+value+' です。',value===goal)
+        if(value>=goal)end('結果は '+value+' です。',value===goal,ones?'ones':undefined)
     })
 }
 function packets(){
@@ -476,6 +486,7 @@ function ruler(){
     controls.append(input)
     button('送信',()=>{
         const diff=Math.abs(Number(input.value)-length)
+        exact=diff===0
         end('見本 '+length+'、送信 '+input.value+'。差は '+diff+'。',diff<=3)
     })
 }
@@ -565,9 +576,9 @@ function reaction(){
     let cue
     board.textContent='待って…'
     button('押す',()=>{
-        if(!cue)return end('早すぎました。',false)
+        if(!cue)return end('早すぎました。',false,'early')
         const delta=Math.round(performance.now()-cue)
-        end(delta+' ミリ秒',delta<=650)
+        end(delta+' ミリ秒',delta<=650,delta<=200?'quick':undefined)
     })
     timer=setTimeout(()=>{
         cue=performance.now();board.textContent='今！'

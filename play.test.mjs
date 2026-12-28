@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync,existsSync} from 'node:fs'
 import {games} from './catalog.js'
-import {read,merge,progress,key} from './records.js'
+import {read,merge,progress,key,markKey} from './records.js'
 import {levels} from './levels.mjs'
 test('unique static detail routes with resolvable local assets',()=>{
  assert.equal(games.length,30)
@@ -26,6 +26,10 @@ test('track union of difficulties, deduplicate and unlock all awards',()=>{
  }
  assert.equal(snapshot().done,30)
  assert.equal(snapshot().hard,30)
+ storage.set(key(500,'normal'),JSON.stringify(merge(null,4000,3,false)))
+ for(const id of ['ones','fifth','early','loop','quick'])storage.set(markKey(id),'1')
+ assert.equal(snapshot().awards.length,26)
+ assert.equal(snapshot().awards.filter(a=>a[3]).length,7)
  assert(snapshot().awards.every(a=>a[2]))
 })
 // Solve the generated boards independently of the build-time generator.
@@ -121,4 +125,29 @@ test('hidden expert pairs keep ordinary completion and rank independent',()=>{
  for(const c of [418,483])state[c].expert={moves:4}
  assert.equal(hidden(),2)
  assert.equal(progress(games,state).done,4)
+})
+test('group awards follow directory categories and count expert clears once',()=>{
+ const state={}
+ const earned=name=>progress(games,state).awards.find(a=>a[0]===name)[2]
+ for(const g of games)if(g.group.startsWith('HTTP'))state[g.code]={normal:{moves:4}}
+ assert(earned('クライアントの責任')&&earned('サーバーの責任'))
+ delete state[400]
+ assert(!earned('クライアントの責任'))
+ state[400]={expert:{moves:4}}
+ assert(earned('クライアントの責任'))
+ for(const g of games)state[g.code]={normal:{moves:4}}
+ assert(earned('雲の上の整備士')&&!earned('雲の上の住人'))
+ for(const [i,g] of games.entries()){
+   state[g.code].expert={moves:4}
+   assert.equal(earned('熟練技師'),i+1>=10)
+   assert.equal(earned('主任技師'),i+1>=20)
+ }
+ assert(earned('雲の上の住人'))
+})
+test('early presses alone never grant a clear, rank or reaction award',()=>{
+ const state=read({getItem:k=>k===markKey('early')?'1':null},games)
+ const {done,rank,awards}=progress(games,state)
+ assert.equal(done,0)
+ assert.equal(rank,'探索者')
+ assert.deepEqual(awards.filter(a=>a[2]).map(a=>a[0]),['待てない人'])
 })
