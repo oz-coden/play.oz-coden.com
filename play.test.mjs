@@ -100,3 +100,25 @@ test('one completed performance earns a first play, higher marks accumulate acro
  assert.deepEqual(earned([plus,played]),['初めての演奏','FC','FC+'])
  assert.deepEqual(earned([{...plus,perfect:true},fc]),['初めての演奏','FC','FC+','AA · ALL AURORA'])
 })
+import {originals} from './aurora-index.js'
+test('catalog awards distinguish all 20 layouts and combine key and mirror variants',()=>{
+ const rows=Object.keys(originals).map(id=>({id,level:originals[id].split('/')[1],plays:1,clears:1,perfect:true,fc:true,fcPlus:true,combo:300,hits:200,lights:true,six:true,mirror:true}))
+ const has=(rows,name)=>auroraAwards(rows).some(([label,,earned])=>label===name&&earned)
+ assert.equal(new Set(Object.values(originals)).size,20)
+ assert(auroraAwards(rows,()=>true).every(a=>a[2]))
+ const base=rows.filter(r=>r.level==='full')
+ assert(has(base,'五つの星')&&has(base,'完璧主義者')&&has(base,'星空の旅人'))
+ assert(!has(base,'白夜')&&!has(base,'永遠の輝き'))
+ assert(!has([...base,...base],'限界の向こう側'))
+ assert(!has(rows.map(r=>({...r,id:'custom',title:'Aurora Overdrive'})),'星空の旅人'))
+})
+test('hidden expert pairs keep ordinary completion and rank independent',()=>{
+ const state=Object.fromEntries([404,410,418,483].map(c=>[c,{normal:{moves:2}}]))
+ const hidden=()=>progress(games,state).awards.filter(a=>a[3]&&a[2]).length
+ assert.equal(hidden(),0)
+ for(const c of [404,410])state[c].expert={moves:4}
+ assert.equal(hidden(),1)
+ for(const c of [418,483])state[c].expert={moves:4}
+ assert.equal(hidden(),2)
+ assert.equal(progress(games,state).done,4)
+})

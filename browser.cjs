@@ -95,7 +95,7 @@ try{
  }
  await p.goto(url+'awards/')
  console.log(await p.innerText('#count'),await p.innerText('#hard'),await p.innerText('#earned'))
- assert.equal(await p.textContent('#earned'),'12 / 12 獲得')
+ assert.equal(await p.textContent('#earned'),'14 / 14 獲得')
  assert.equal(await p.textContent('#hard'),'上級 30 / 30')
  assert.deepEqual(errors,[])
  await p.goto(url+'errors/')
