@@ -177,3 +177,12 @@ test('early presses alone never grant a clear, rank or reaction award',()=>{
  assert.equal(rank,'探索者')
  assert.deepEqual(awards.filter(a=>a[2]).map(a=>a[0]),['待てない人'])
 })
+
+test('Metructure includes the game and third-party notices without a separate asset directory',()=>{
+ const html=readFileSync('_site/metructure/runner.html','utf8')
+ assert(html.includes('id="world"'))
+ assert(html.includes('id="third-party-notices"'))
+ assert(html.includes('## @simpludify/web@'))
+ assert(!/<(?:link|script)\b[^>]*\b(?:src|href)="(?!data:)/i.test(html.split('<body>')[0]))
+ assert(standalone.some(g=>g.slug==='metructure' && g.title==='Metructure'))
+})

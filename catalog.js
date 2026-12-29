@@ -43,5 +43,9 @@ export const standalone=[
  {slug:'aurora-rhythm',title:'Aurora Rhythm',group:'リズムゲーム',color:'violet',
   description:'音に合わせて鍵盤を叩き、夜空にオーロラを描く。手持ちの音源で譜面も作れます。',
   descriptionEn:'Play along with the music or make charts for your own audio.',
-  keywords:'音ゲー オーロラリズム 譜面作成 キーボード タッチ'}
+  keywords:'音ゲー オーロラリズム 譜面作成 キーボード タッチ'},
+ {slug:'metructure',title:'Metructure',group:'街づくりパズル',color:'green',
+  description:'住宅1軒で何億点出せる？ 道路と地下鉄で街をつなぐ、全80枚の街づくりパズル。',
+  descriptionEn:'How much can one house score? Connect a city of 80 tiles with roads and metro lines.',
+  keywords:'街作り 都市開発 地下鉄 スコアアタック Simpludify'}
 ]

@@ -1,6 +1,6 @@
 # oz-coden Play
 
-ブラウザゲームの一覧は /、Aurora Rhythm は /aurora-rhythm/、エラー図鑑は /errors/、各作品は /errors/{code}/、実績一覧は /awards/。作品ページは正常な HTML として配信し、存在しない URL にだけ実際の 404 を返す。
+ブラウザゲームの一覧は /、Aurora Rhythm は /aurora-rhythm/、Metructure は /metructure/、エラー図鑑は /errors/、各作品は /errors/{code}/、実績一覧は /awards/。作品ページは正常な HTML として配信し、存在しない URL にだけ実際の 404 を返す。
 
 [遊び方](#遊び方) · [ビルド](#ビルド) · [ゲームの追加](#ゲームを追加する) · [ブラウザテスト](#任意のブラウザテスト)
 
@@ -9,6 +9,10 @@
 Aurora Rhythm はキーボードとタッチ操作に対応するリズムゲーム。収録曲のほか、手元の音源でも譜面を作成できる。手動で最後まで演奏した回を初プレイとして記録し、演奏13件、ORIGIN 6件、IGNITION 7件、譜面制作3件、隠し実績4件の計33件を「実績と称号」に表示する。全曲・全譜面の実績は各シリーズの5曲・20譜面を個別に集計する。エラー図鑑の実績は隠し実績7件を含む26件。クリア率と称号は図鑑内だけで集計する。
 
 収録譜面の実績は同じ譜面のミラー・6鍵の記録をまとめて判定する。エディタでノーツ配置を変更した譜面をこのブラウザ内で自作として扱う。自作の識別情報と追加の達成フラグは localStorage に保存し、音源や曲名は含めない。
+
+Metructure は、住宅や道路など80枚のタイルで街をつくるパズル。時間制限はない。道路と地下鉄で商業やオフィスを住宅につなぐと、1棟ごとに住宅の得点が2倍になる。「新しいマップ」で同じ番号を指定すると、同じ地形と手札で遊べる。
+
+編集中の街とアルバムはこのブラウザの localStorage に保存する。旧サイトとは保存先が異なる。
 
 エラー図鑑の検索では英字の大小と全角・半角を区別せず、空白で区切った語をすべて含むものを表示する。検索と絞り込みは URL のフラグメントに保存し、難易度を切り替えても保持する。未クリアなどの条件を選び、一覧からゲームを開く。「ランダムに遊ぶ」は絞り込み結果から選ぶ。ゲーム内では現在の作品を除く全作品から選ぶ。開始を押すと計測が始まり、結果は再挑戦するまで残る。上級では時間制限が加わるか、操作の猶予が短くなる。手数はゲームごとの操作数で、通常と上級でそれぞれ最速と最少を別々に保存する。ランダムな問題の記録は同じ難易度内で共通。
 
@@ -33,6 +37,7 @@ Cloudflare Workers Builds では main を接続し、Worker 名に oz-coden-play
 ### 独立したゲーム
 
 - `catalog.js` の `standalone` に掲載情報を登録し、配布版を `releases/{slug}/runner.html` に置く。ゲーム一覧では本体を読み込まず、各作品を開いたときに同一オリジンの iframe で起動する。カタログ変更時は [サイト間の同期](https://github.com/oz-coden/web-infrastructure#共通-ui-と横断検索の同期) を行う。
+- Metructure は [fe6659b](https://github.com/oz-coden/Metructure/commit/fe6659b47f5a664125e782f43ac6126340b492f9) の配布版。更新時はゲーム側で `npm ci`、`npm test`、`npm run build`、`npm run test:browser` を実行し、通知を含む `dist/index.html` を `releases/metructure/runner.html` にコピーする。Play 側でも `npm test` と下記のブラウザテストで起動、配置、セーブの復元を確認する。
 - Aurora Rhythm は [6c1a3fd](https://github.com/oz-coden/Aurora-Rhythm/commit/6c1a3fdf64c7919f7f9a8a145b934e577e8a00f7) の配布版。更新時はゲーム側のテストとビルドを実行し、第三者の通知を含む `dist/index.html` をそのまま置き換える。Play の公開ビルドは外部リポジトリを参照しない。
 - `aurora-awards.js` は IndexedDB の `aurora.rhythm` から通し演奏の集計行だけを読み取る。収録譜面の照合用に Aurora Rhythm 側で `node scripts/achievement-index.mjs` を実行し、出力を Play の `aurora-index.js` に保存する。ゲーム更新時は `takes` のキー接頭辞と達成フラグを照合し、ブラウザテストで実績一覧への反映を確認する。
 
@@ -53,6 +58,7 @@ npm install --no-save --package-lock=false playwright@1.56.1
 npx playwright install chromium
 node browser.cjs
 node rhythm.browser.mjs
+node metructure.browser.mjs
 ```
 
 乱数と時計を固定し、ローカルの生成物だけで通常・上級の全収録ゲーム、実績、記録、検索とランダム移動、失敗後の再挑戦を検査する。人間が遊んだときの難易度を保証するテストではない。
