@@ -107,10 +107,11 @@ test('one completed performance earns a first play, higher marks accumulate acro
 })
 import {originals,series} from './aurora-index.js'
 test('catalog awards distinguish all 40 layouts and combine key and mirror variants',()=>{
- const rows=Object.keys(originals).map(id=>({id,level:originals[id].split('/')[1],plays:1,clears:1,perfect:true,fc:true,fcPlus:true,combo:300,hits:200,lights:true,six:true,mirror:true}))
+ const rows=Object.keys(originals).map(id=>({id,level:originals[id].split('/')[1],rating:10,plays:1,clears:1,perfect:true,fc:true,fcPlus:true,combo:300,hits:200,lights:true,six:true,mirror:true}))
  const has=(rows,name)=>auroraAwards(rows).some(([label,,earned])=>label===name&&earned)
  assert.equal(new Set(Object.values(originals)).size,40)
- assert(auroraAwards(rows,()=>true).every(a=>a[2]))
+ const extra=new Set(['create','own-fail','own-fc','near','fast','slow','watch'])
+ assert(auroraAwards(rows,id=>extra.has(id)).every(a=>a[2]))
  const base=rows.filter(r=>r.level==='full')
  assert(has(base,'五つの星')&&has(base,'完璧主義者')&&has(base,'星空の旅人'))
  assert(!has(base,'白夜')&&!has(base,'永遠の輝き'))
@@ -125,7 +126,7 @@ test('Origin and Ignition use their own five songs and twenty charts, even in mi
  assert.deepEqual(series.ignition,['tidal','ember','velvet','hammer','singularity'])
  const saved=songs=>songs.flatMap(s=>['solo','normal','full','veryHard'].map(l=>charts.get(s+'/'+l)))
  const first=saved(series.origin), second=saved(series.ignition)
- assert.equal(auroraAwards([]).length,33)
+ assert.equal(auroraAwards([]).length,35)
  assert.equal(count(first,'ORIGIN'),6)
  assert.equal(count(first,'IGNITION'),0)
  assert.equal(count(second,'ORIGIN'),0)
@@ -206,4 +207,14 @@ test('Metructure shelf uses the exact catalogue embedded in the standalone relea
  assert(shelf.includes('id="metructureCount"'))
  assert(shelf.includes('href="/metructure/"'))
  assert(!shelf.includes('runner.html'))
+})
+
+test('Aurora adds the two former in-game milestones without duplicating shared awards',()=>{
+ const rows=[{plays:9,clears:9,rating:9},{plays:1,clears:0,rating:20}]
+ const marks=()=>auroraAwards(rows).filter(a=>a[2]).map(a=>a[0])
+ assert.deepEqual(marks(),['初めての演奏','夜明け'])
+ rows.push({plays:1,clears:1,rating:10,six:true,mirror:true})
+ assert.deepEqual(marks(),['初めての演奏','夜明け','積み重ね','高みへ','鏡の世界','六重奏'])
+ assert.equal(new Set(auroraAwards([]).map(a=>a[0])).size,35)
+ assert.deepEqual(auroraAwards([],id=>id==='watch'||id==='level-ten').filter(a=>a[2]).map(a=>a[0]),['高みへ','観客'])
 })

@@ -58,12 +58,16 @@ for(const {slug,title,description} of standalone){
  copyFileSync('releases/'+slug+'/runner.html','_site/'+slug+'/runner.html')
 }
 // Read the catalogue at build time. Opening the shelf never loads the game.
+const auroraHash=readFileSync('releases/aurora-rhythm/runner.html','utf8').match(/<meta name="aurora-awards-sha256" content="([a-f0-9]{64})">/)?.[1]
+if(auroraHash!==createHash('sha256').update(readFileSync('aurora-index.js')).digest('hex')){
+ throw Error('Update the Aurora Rhythm runner and aurora-index.js from the same build')
+}
 const runner=readFileSync('releases/metructure/runner.html','utf8')
 const index=runner.match(/<script type="application\/json" id="metructure-awards">([^<]+)<\/script>/)?.[1]
 if(!index||!Array.isArray(JSON.parse(index)))throw Error('Missing Metructure award catalogue')
 page('awards/','実績と称号',`<main ${mainTarget} class="ui-main shelf">${crumbs([['/','Play'],[null,'実績と称号']])}<div class="ui-heading line"><h1>実績と称号</h1>
 <div class="line"><button id="expandAll" class="ui-button ui-button-quiet">すべて開く</button><button id="collapseAll" class="ui-button ui-button-quiet">すべて閉じる</button></div></div>
-<details class="award-game" open><summary>Aurora Rhythm <span id="auroraCount" class="fine"></span></summary>
+<details class="award-game" open id="aurora-rhythm"><summary>Aurora Rhythm <span id="auroraCount" class="fine"></span></summary>
 <div id="auroraAwards"></div><a href="/aurora-rhythm/">演奏する →</a></details>
 <details class="award-game" open id="metructure"><summary>Metructure <span id="metructureCount" class="fine"></span></summary>
 <script type="application/json" id="metructure-awards">${index}</script>
