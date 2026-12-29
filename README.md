@@ -33,7 +33,7 @@ Cloudflare Workers Builds では main を接続し、Worker 名に oz-coden-play
 ### 独立したゲーム
 
 - `catalog.js` の `standalone` に掲載情報を登録し、配布版を `releases/{slug}/runner.html` に置く。ゲーム一覧では本体を読み込まず、各作品を開いたときに同一オリジンの iframe で起動する。カタログ変更時は [サイト間の同期](https://github.com/oz-coden/web-infrastructure#共通-ui-と横断検索の同期) を行う。
-- Aurora Rhythm は [65d5088](https://github.com/oz-coden/Aurora-Rhythm/commit/65d50888786a6d40507f3b3b8de38dd2229474fc) の配布版。更新時はゲーム側のテストとビルドを実行し、第三者の通知を含む `dist/index.html` をそのまま置き換える。Play の公開ビルドは外部リポジトリを参照しない。
+- Aurora Rhythm は [098c43f](https://github.com/oz-coden/Aurora-Rhythm/commit/098c43f1ee214a08007b3f15088a2e7fd87a45ba) の配布版。更新時はゲーム側のテストとビルドを実行し、第三者の通知を含む `dist/index.html` をそのまま置き換える。Play の公開ビルドは外部リポジトリを参照しない。
 - `aurora-awards.js` は IndexedDB の `aurora.rhythm` から通し演奏の集計行だけを読み取る。収録譜面の照合用に Aurora Rhythm 側で `node scripts/achievement-index.mjs` を実行し、出力を Play の `aurora-index.js` に保存する。ゲーム更新時は `takes` のキー接頭辞と達成フラグを照合し、ブラウザテストで実績一覧への反映を確認する。
 
 ### エラー図鑑のミニゲーム
