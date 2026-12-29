@@ -56,6 +56,26 @@ function renderGroups(root,groups){
    group.lastChild.innerHTML=badges(items)
  }
 }
+const town=$('#metructureAwards')
+if(town){
+ const catalogue=JSON.parse($('#metructure-awards').textContent)
+ const updateTown=()=>{
+   try{
+     const groups=catalogue.map(([group,items])=>[group,items.map(([name,hint,key,secret])=>
+       [name,hint,storage?.getItem(key)==='1',secret])])
+     const rows=groups.flatMap(([,items])=>items)
+     $('#metructureCount').textContent=rows.filter(r=>r[2]).length+' / '+rows.length+' 獲得'
+     renderGroups(town,groups)
+   }catch{
+     $('#metructureCount').textContent='実績を読み込めませんでした。'
+   }
+ }
+ window.addEventListener('pageshow',updateTown)
+ window.addEventListener('storage',e=>{
+   if(!e.key||e.key.startsWith('metructure.v1.award.'))updateTown()
+ })
+ updateTown()
+}
 const rhythm=$('#auroraAwards')
 if(rhythm){
  const expand=open=>{

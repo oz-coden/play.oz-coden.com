@@ -22,7 +22,7 @@ function page(path,title,body,{script='play.js',description,stage=false}={}){
  const canonical='/'+path
  publicRoutes.add(canonical)
  const match=games.find(g=>path==='errors/'+g.code+'/')
- description ??= match?match.name+'。'+match.info:path==='awards/'?'Aurora Rhythm の達成マークとエラー図鑑の実績・称号を確認できます。':'HTTPやCloudflareのエラーの意味をミニゲームで学べる図鑑です。'
+ description ??= match?match.name+'。'+match.info:path==='awards/'?'Aurora Rhythm、Metructure、エラー図鑑の実績と称号を確認できます。':'HTTPやCloudflareのエラーの意味をミニゲームで学べる図鑑です。'
  mkdirSync('_site/'+path,{recursive:true})
  writeFileSync('_site/'+path+'index.html',`<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 ${directoryTags('play',canonical,title,description)}<meta name="description" content="${description}">
@@ -54,13 +54,20 @@ page('','ゲーム一覧',`<main ${mainTarget} class="ui-main ui-directory colle
 for(const {slug,title,description} of standalone){
  if(!/^[a-z0-9-]+$/.test(slug)||publicRoutes.has('/'+slug+'/')) throw Error('Invalid game path: '+slug)
  page(slug+'/',title,`<main ${mainTarget}><h1 class="sr-only">${title}</h1>
- <iframe src="runner.html" title="${title}" allow="fullscreen"></iframe></main>`,{script:null,description,stage:true})
+ <iframe src="runner.html" title="${title}" allow="fullscreen"${slug==='metructure'?' data-expandable':''}></iframe></main>`,{script:null,description,stage:true})
  copyFileSync('releases/'+slug+'/runner.html','_site/'+slug+'/runner.html')
 }
+// Read the catalogue at build time. Opening the shelf never loads the game.
+const runner=readFileSync('releases/metructure/runner.html','utf8')
+const index=runner.match(/<script type="application\/json" id="metructure-awards">([^<]+)<\/script>/)?.[1]
+if(!index||!Array.isArray(JSON.parse(index)))throw Error('Missing Metructure award catalogue')
 page('awards/','実績と称号',`<main ${mainTarget} class="ui-main shelf">${crumbs([['/','Play'],[null,'実績と称号']])}<div class="ui-heading line"><h1>実績と称号</h1>
 <div class="line"><button id="expandAll" class="ui-button ui-button-quiet">すべて開く</button><button id="collapseAll" class="ui-button ui-button-quiet">すべて閉じる</button></div></div>
 <details class="award-game" open><summary>Aurora Rhythm <span id="auroraCount" class="fine"></span></summary>
 <div id="auroraAwards"></div><a href="/aurora-rhythm/">演奏する →</a></details>
+<details class="award-game" open id="metructure"><summary>Metructure <span id="metructureCount" class="fine"></span></summary>
+<script type="application/json" id="metructure-awards">${index}</script>
+<div id="metructureAwards"></div><a href="/metructure/">街をつくる →</a></details>
 <details class="award-game" open><summary>エラー図鑑 <span id="earned" class="fine"></span></summary>
 ${summary.replace('<a href="/awards/">実績を見る →</a>','<a href="/errors/">図鑑へ →</a>')}
 <div id="awards"></div>${random}</details>${privacy}</main>`)
