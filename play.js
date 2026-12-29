@@ -67,9 +67,10 @@ if(rhythm){
  const update=async()=>{
    try{
      const {loadAuroraAwards}=await import('./aurora-awards.js')
-     const rows=await loadAuroraAwards()
+     const groups=await loadAuroraAwards()
+     const rows=groups.flatMap(([,items])=>items)
      $('#auroraCount').textContent=rows.filter(r=>r[2]).length+' / '+rows.length+' 獲得'
-     renderGroups(rhythm,[['演奏',rows.slice(0,13)],['高難易度',rows.slice(13,19)],['譜面制作',rows.slice(19,22)],['隠し実績',rows.slice(22)]])
+     renderGroups(rhythm,groups)
    }catch{
      rhythm.textContent='演奏記録を読み込めませんでした。'
    }
