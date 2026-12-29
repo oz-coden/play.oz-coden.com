@@ -138,3 +138,9 @@ progress {appearance:none;border:0;border-radius:var(--ui-radius-sm);overflow:hi
 .award-game .badge {padding-inline-start:18px}
 .shelf .badge>span+span {white-space:nowrap}
 .shelf .badge>span:first-child {flex:1;min-width:9em}
+
+/* In-page fallback for devices that refuse the Fullscreen API. */
+body:has(.play-window iframe[data-expanded]) {overflow:hidden}
+.play-window:has(iframe[data-expanded]) {position:fixed; inset:0; z-index:1000; background:var(--bg)}
+.play-window:has(iframe[data-expanded]) .ui-header,
+.play-window:has(iframe[data-expanded]) ~ footer {display:none}

@@ -186,3 +186,22 @@ test('Metructure includes the game and third-party notices without a separate as
  assert(!/<(?:link|script)\b[^>]*\b(?:src|href)="(?!data:)/i.test(html.split('<body>')[0]))
  assert(standalone.some(g=>g.slug==='metructure' && g.title==='Metructure'))
 })
+
+test('Metructure shelf uses the exact catalogue embedded in the standalone release',()=>{
+ const index=path=>JSON.parse(readFileSync('_site/'+path,'utf8').match(/<script type="application\/json" id="metructure-awards">([^<]+)<\/script>/)[1])
+ const groups=index('awards/index.html')
+ assert.deepEqual(groups,index('metructure/runner.html'))
+ const items=groups.flatMap(([,rows])=>rows)
+ assert.equal(items.length,18)
+ assert.equal(items.filter(row=>row[3]).length,3)
+ assert.equal(new Set(items.map(row=>row[2])).size,items.length)
+ for(const [name,hint,key,secret] of items){
+   assert(name&&hint)
+   assert.match(key,/^metructure\.v1\.award\.[a-z-]+$/)
+   assert.equal(typeof secret,'boolean')
+ }
+ const shelf=readFileSync('_site/awards/index.html','utf8')
+ assert(shelf.includes('id="metructureCount"'))
+ assert(shelf.includes('href="/metructure/"'))
+ assert(!shelf.includes('runner.html'))
+})
