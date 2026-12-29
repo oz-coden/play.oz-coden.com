@@ -85,7 +85,7 @@ try{
  assert.equal(await p.locator('#auroraAwards details[open]').count(),5)
  assert.equal(await p.locator('#metructureAwards details[open]').count(),4)
  assert.equal(await p.locator('#awards details[open]').count(),3)
- assert.equal(await p.textContent('#metructureCount'),'0 / 18 獲得')
+ assert.equal(await p.textContent('#metructureCount'),'0 / 19 獲得')
  await p.locator('main .award-game > summary').first().click()
  assert.equal(await p.locator('#auroraAwards').isVisible(),false)
  assert.equal(await p.locator('#metructureAwards').isVisible(),true)

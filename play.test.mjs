@@ -192,7 +192,9 @@ test('Metructure shelf uses the exact catalogue embedded in the standalone relea
  const groups=index('awards/index.html')
  assert.deepEqual(groups,index('metructure/runner.html'))
  const items=groups.flatMap(([,rows])=>rows)
- assert.equal(items.length,18)
+ assert.equal(items.length,19)
+ assert.equal(items.find(row=>row[2]==='metructure.v1.award.billion')?.[0],'ビリオンシティ')
+ assert.equal(items.find(row=>row[2]==='metructure.v1.award.trillion')?.[0],'トリリオンシティ')
  assert.equal(items.filter(row=>row[3]).length,3)
  assert.equal(new Set(items.map(row=>row[2])).size,items.length)
  for(const [name,hint,key,secret] of items){
