@@ -75,7 +75,8 @@ test('Nice try is reachable outside the game catalog and never redirects itself'
  for(const rule of rules) assert(!path.startsWith(rule.split('*')[0]))
 })
 
-import {auroraAwards} from './aurora-awards.js'
+import {auroraAwardGroups} from './aurora-awards.js'
+const auroraAwards=(...args)=>auroraAwardGroups(...args).flatMap(([,items])=>items)
 import {standalone} from './catalog.js'
 test('Play separates the collection, error games and standalone releases',()=>{
  const home=readFileSync('_site/index.html','utf8')
@@ -104,17 +105,42 @@ test('one completed performance earns a first play, higher marks accumulate acro
  assert.deepEqual(earned([plus,played]),['初めての演奏','FC','FC+'])
  assert.deepEqual(earned([{...plus,perfect:true},fc]),['初めての演奏','FC','FC+','AA · ALL AURORA'])
 })
-import {originals} from './aurora-index.js'
-test('catalog awards distinguish all 20 layouts and combine key and mirror variants',()=>{
+import {originals,series} from './aurora-index.js'
+test('catalog awards distinguish all 40 layouts and combine key and mirror variants',()=>{
  const rows=Object.keys(originals).map(id=>({id,level:originals[id].split('/')[1],plays:1,clears:1,perfect:true,fc:true,fcPlus:true,combo:300,hits:200,lights:true,six:true,mirror:true}))
  const has=(rows,name)=>auroraAwards(rows).some(([label,,earned])=>label===name&&earned)
- assert.equal(new Set(Object.values(originals)).size,20)
+ assert.equal(new Set(Object.values(originals)).size,40)
  assert(auroraAwards(rows,()=>true).every(a=>a[2]))
  const base=rows.filter(r=>r.level==='full')
  assert(has(base,'五つの星')&&has(base,'完璧主義者')&&has(base,'星空の旅人'))
  assert(!has(base,'白夜')&&!has(base,'永遠の輝き'))
  assert(!has([...base,...base],'限界の向こう側'))
  assert(!has(rows.map(r=>({...r,id:'custom',title:'Aurora Overdrive'})),'星空の旅人'))
+})
+test('Origin and Ignition use their own five songs and twenty charts, even in mixed saves',()=>{
+ const charts=new Map(Object.entries(originals).map(([id,key])=>[key,{id,plays:1,clears:1,fc:true,perfect:true}]))
+ const groups=rows=>Object.fromEntries(auroraAwardGroups(rows))
+ const count=(rows,name)=>groups(rows)[name].filter(r=>r[2]).length
+ assert.deepEqual(series.origin,['afterglow','night','prism','fracture','overdrive'])
+ assert.deepEqual(series.ignition,['tidal','ember','velvet','hammer','singularity'])
+ const saved=songs=>songs.flatMap(s=>['solo','normal','full','veryHard'].map(l=>charts.get(s+'/'+l)))
+ const first=saved(series.origin), second=saved(series.ignition)
+ assert.equal(auroraAwards([]).length,33)
+ assert.equal(count(first,'ORIGIN'),6)
+ assert.equal(count(first,'IGNITION'),0)
+ assert.equal(count(second,'ORIGIN'),0)
+ assert.equal(count(second,'IGNITION'),7)
+ assert.deepEqual(groups(first).ORIGIN,groups([...first,second[0]]).ORIGIN)
+ assert.deepEqual(groups(second).IGNITION,groups([...second,...first]).IGNITION)
+ const mixed=[...first.slice(0,16),...second.slice(0,4)]
+ assert.equal(count(mixed,'ORIGIN'),0)
+ assert.equal(count(mixed,'IGNITION'),0)
+ const almost=[...first.slice(1),...second.slice(1)]
+ for(const name of ['ORIGIN','IGNITION'])assert.equal(count(almost,name),groups([])[name].length-2)
+ const boss=charts.get('singularity/veryHard')
+ assert.deepEqual(groups([{...boss,fc:false,perfect:false}]).IGNITION.filter(r=>r[2]).map(r=>r[0]),['300の壁'])
+ assert.equal(count([boss],'IGNITION'),2)
+ assert.equal(count([{...boss,id:'custom',title:'Aurora Singularity'}],'IGNITION'),0)
 })
 test('hidden expert pairs keep ordinary completion and rank independent',()=>{
  const state=Object.fromEntries([404,410,418,483].map(c=>[c,{normal:{moves:2}}]))

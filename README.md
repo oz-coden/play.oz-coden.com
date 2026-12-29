@@ -6,7 +6,7 @@
 
 ## 遊び方
 
-Aurora Rhythm はキーボードとタッチ操作に対応するリズムゲーム。収録曲のほか、手元の音源でも譜面を作成できる。手動で最後まで演奏した回を初プレイとして記録し、演奏13件、高難易度6件、譜面制作3件、隠し実績4件の計26件を「実績と称号」に表示する。エラー図鑑の実績は隠し実績7件を含む26件。クリア率と称号は図鑑内だけで集計する。
+Aurora Rhythm はキーボードとタッチ操作に対応するリズムゲーム。収録曲のほか、手元の音源でも譜面を作成できる。手動で最後まで演奏した回を初プレイとして記録し、演奏13件、ORIGIN 6件、IGNITION 7件、譜面制作3件、隠し実績4件の計33件を「実績と称号」に表示する。全曲・全譜面の実績は各シリーズの5曲・20譜面を個別に集計する。エラー図鑑の実績は隠し実績7件を含む26件。クリア率と称号は図鑑内だけで集計する。
 
 収録譜面の実績は同じ譜面のミラー・6鍵の記録をまとめて判定する。エディタでノーツ配置を変更した譜面をこのブラウザ内で自作として扱う。自作の識別情報と追加の達成フラグは localStorage に保存し、音源や曲名は含めない。
 
@@ -33,7 +33,7 @@ Cloudflare Workers Builds では main を接続し、Worker 名に oz-coden-play
 ### 独立したゲーム
 
 - `catalog.js` の `standalone` に掲載情報を登録し、配布版を `releases/{slug}/runner.html` に置く。ゲーム一覧では本体を読み込まず、各作品を開いたときに同一オリジンの iframe で起動する。カタログ変更時は [サイト間の同期](https://github.com/oz-coden/web-infrastructure#共通-ui-と横断検索の同期) を行う。
-- Aurora Rhythm は [e0a8c18](https://github.com/oz-coden/Aurora-Rhythm/commit/e0a8c18c294d70d958da7569031d2e2f526e4bca) の配布版。更新時はゲーム側のテストとビルドを実行し、第三者の通知を含む `dist/index.html` をそのまま置き換える。Play の公開ビルドは外部リポジトリを参照しない。
+- Aurora Rhythm は [f9b27df](https://github.com/oz-coden/Aurora-Rhythm/commit/f9b27dfdba94a898822f2ac715a41b10b22b1cc4) の配布版。更新時はゲーム側のテストとビルドを実行し、第三者の通知を含む `dist/index.html` をそのまま置き換える。Play の公開ビルドは外部リポジトリを参照しない。
 - `aurora-awards.js` は IndexedDB の `aurora.rhythm` から通し演奏の集計行だけを読み取る。収録譜面の照合用に Aurora Rhythm 側で `node scripts/achievement-index.mjs` を実行し、出力を Play の `aurora-index.js` に保存する。ゲーム更新時は `takes` のキー接頭辞と達成フラグを照合し、ブラウザテストで実績一覧への反映を確認する。
 
 ### エラー図鑑のミニゲーム
