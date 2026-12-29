@@ -6,9 +6,9 @@
 
 ## 遊び方
 
-Aurora Rhythm はキーボードとタッチ操作に対応するリズムゲーム。収録曲のほか、手元の音源でも譜面を作成できる。手動で最後まで演奏した回を初プレイとして記録し、演奏13件、ORIGIN 6件、IGNITION 7件、譜面制作3件、隠し実績4件の計33件を「実績と称号」に表示する。全曲・全譜面の実績は各シリーズの5曲・20譜面を個別に集計する。エラー図鑑の実績は隠し実績7件を含む26件。クリア率と称号は図鑑内だけで集計する。
+Aurora Rhythm はキーボードとタッチ操作に対応するリズムゲーム。収録曲のほか、手元の音源でも譜面を作成できる。手動で最後まで演奏した回を初プレイとして記録する。ゲーム右上のトロフィーと「実績と称号」では、演奏15件、ORIGIN 6件、IGNITION 7件、譜面制作3件、隠し実績4件の計35件を確認できる。全曲・全譜面の実績は各シリーズの5曲・20譜面を個別に集計する。エラー図鑑の実績は隠し実績7件を含む26件。クリア率と称号は図鑑内だけで集計する。
 
-収録譜面の実績は同じ譜面のミラー・6鍵の記録をまとめて判定する。エディタでノーツ配置を変更した譜面をこのブラウザ内で自作として扱う。自作の識別情報と追加の達成フラグは localStorage に保存し、音源や曲名は含めない。
+収録譜面の実績は同じ譜面のミラー・6鍵の記録をまとめて判定する。エディタでノーツ配置を変更した譜面をこのブラウザ内で自作として扱う。自作の識別情報と追加の達成フラグは localStorage に保存し、音源や曲名は含めない。実績の通知は「設定」→「表示」で切り替える。「設定」→「データ」のバックアップには獲得済みの実績と自作譜面の識別情報も含まれる。
 
 Metructure は、住宅や道路など80枚のタイルで街をつくるパズル。時間制限はない。道路と地下鉄で商業やオフィスを住宅につなぐと、1棟ごとに住宅の得点が2倍になる。マップ番号を押して同じ番号を指定すると、同じ地形と手札で遊べる。
 
@@ -39,8 +39,8 @@ Cloudflare Workers Builds では main を接続し、Worker 名に oz-coden-play
 - `catalog.js` の `standalone` に掲載情報を登録し、配布版を `releases/{slug}/runner.html` に置く。ゲーム一覧では本体を読み込まず、各作品を開いたときに同一オリジンの iframe で起動する。カタログ変更時は [サイト間の同期](https://github.com/oz-coden/web-infrastructure#共通-ui-と横断検索の同期) を行う。
 - Metructure は [1ad4df9](https://github.com/oz-coden/Metructure/commit/1ad4df9f492ee6d6d35f5112e7b1578b20887d69) の配布版。更新時はゲーム側で `npm ci`、`npm test`、`npm run build`、`npm run test:browser` を実行し、通知を含む `dist/index.html` を `releases/metructure/runner.html` にコピーする。Play 側でも `npm test` と下記のブラウザテストで起動、配置、セーブの復元、テーマ連動、全画面の代替表示、実績を確認する。
 - Metructure の実績の一覧は配布 HTML 内の `#metructure-awards` からビルド時に読み取る。「実績と称号」では各項目の保存キーを参照し、獲得済みのときだけ隠し実績の名前と条件を表示する。収録数を変えた場合は、テストの期待件数と本ページの内訳を更新する。
-- Aurora Rhythm は [6c1a3fd](https://github.com/oz-coden/Aurora-Rhythm/commit/6c1a3fdf64c7919f7f9a8a145b934e577e8a00f7) の配布版。更新時はゲーム側のテストとビルドを実行し、第三者の通知を含む `dist/index.html` をそのまま置き換える。Play の公開ビルドは外部リポジトリを参照しない。
-- `aurora-awards.js` は IndexedDB の `aurora.rhythm` から通し演奏の集計行だけを読み取る。収録譜面の照合用に Aurora Rhythm 側で `node scripts/achievement-index.mjs` を実行し、出力を Play の `aurora-index.js` に保存する。ゲーム更新時は `takes` のキー接頭辞と達成フラグを照合し、ブラウザテストで実績一覧への反映を確認する。
+- Aurora Rhythm は [2481747](https://github.com/oz-coden/Aurora-Rhythm/commit/2481747f70ff3a3b114b43a85f51624511e04412) の配布版。更新時はゲーム側で `npm ci`、`npm run check`、`npm test`、`npm run build`、`npm run test:browser` を実行する。第三者の通知を含む `dist/index.html` を `releases/aurora-rhythm/runner.html` に、同じビルドの `dist/aurora-index.js` をルートの `aurora-index.js` にコピーする。Play のビルドは両者の組み合わせを SHA-256 で検査する。
+- `aurora-awards.js` は IndexedDB の `aurora.rhythm` から通し演奏の集計行だけを読み取る。判定処理と収録譜面の識別子はゲーム側から生成した `aurora-index.js` を使う。判定条件は Aurora Rhythm の `src/award-catalog.ts` で変更する。更新後は `npm test` と `node rhythm.browser.mjs` でゲーム内の表示と実績一覧の一致を確認する。実績一覧はゲーム本体や音源を読み込まない。
 
 ### エラー図鑑のミニゲーム
 
